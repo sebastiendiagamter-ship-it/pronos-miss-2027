@@ -533,6 +533,7 @@ header.top::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;p
 .sheet.sans-anim{animation:none}
 /* Grand écran : logo, titre et compte à rebours centrés dans l'en-tête */
 @media (min-width:760px){ .top{justify-content:center} }
+.app.is-admin header.top::before{content:"👑 Mode organisateur";position:absolute;top:calc(env(safe-area-inset-top) + 6px);right:10px;z-index:2;font:700 10px/1 var(--body);letter-spacing:.03em;background:#ffe08a;color:#7a0846;padding:4px 9px;border-radius:99px;box-shadow:0 2px 6px rgba(80,0,40,.25)}
 </style>
 </head>
 <body>
@@ -833,6 +834,17 @@ function lsGet(k){
 }
 function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} memoSend({op:'set', k:k, v:JSON.stringify(v)}); }
 function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} delete memoCache[k]; memoSend({op:'del', k:k}); }
+/* Mode organisateur : retenu seulement pendant que l'appli est ouverte.
+   À chaque ouverture, l'organisateur est un joueur comme les autres ; 5 touches sur le cochon pour passer en mode organisateur. */
+const SS_ADMIN = 'pronosMF27-admin-session';
+function adminGet(){ try { return sessionStorage.getItem(SS_ADMIN) || ''; } catch (e) { return ''; } }
+function adminSet(code){ try { sessionStorage.setItem(SS_ADMIN, code); } catch (e) {} }
+function adminDel(){ try { sessionStorage.removeItem(SS_ADMIN); } catch (e) {} }
+function quitterOrga(msg){
+  state.isOwner = false; state.adminCode = ''; state.pendingList = []; state.loginOpen = false;
+  adminDel(); renderAll();
+  if (msg) toast(msg);
+}
 /* Mémoire durable : sur iPhone, la mémoire de ce cadre Google est vidée à chaque fermeture.
    La page d'accueil (github.io) garde l'identifiant, le code joueur et le code organisateur. */
 const HOME_ORIGINS = ['https://sebastiendiagamter-ship-it.github.io', 'https://sebastienmalatier.github.io'];
@@ -2249,7 +2261,7 @@ function adminLogin(){
       api('checkCode', code).then(function(ok){
         if (!ok) { toast('Code incorrect.'); return; }
         state.adminCode = code; state.isOwner = true; state.loginOpen = false; refresh();
-        lsSet(LS_ADMIN, code); toast('Espace organisateur ouvert'); renderAll();
+        adminSet(code); toast('Espace organisateur ouvert'); renderAll();
       }, function(){ toast('Vérification impossible. Réessaie.'); });
     }}, 'Ouvrir'),
     h('button', {class:'btn ghost', type:'button', onclick:function(){ state.loginOpen = false; renderFriends(); }}, 'Annuler')
@@ -2261,7 +2273,7 @@ function ownerPanel(){
   if (state.config.result && !state.resDraft.some(Boolean)) state.resDraft = state.config.result.map(function(x){ return x || ''; });
   const p = h('section', {class:'owner'},
     h('div', null, h('h3', {text:'Espace organisateur'}), h('p', {class:'muted', text:'Visible seulement avec le code organisateur.'}),
-      h('button', {class:'btn ghost', type:'button', onclick:function(){ state.isOwner = false; state.adminCode = ''; state.pendingList = []; lsDel(LS_ADMIN); renderAll(); }}, 'Quitter l’espace organisateur')),
+      h('button', {class:'btn ghost', type:'button', onclick:function(){ quitterOrga('🐷 Tu es redevenu un joueur comme les autres'); }}, 'Quitter l’espace organisateur')),
     pendingPanel(),
     h('div', {class:'row'},
       h('span', {text: locked ? 'Les pronos sont clos.' : 'Pronos ouverts jusqu’au 12 déc. à 23h40.'}),
@@ -2855,6 +2867,7 @@ function fxGrille(){
 })();
 
 function renderAll(){
+  const appEl = document.querySelector('.app'); if (appEl) appEl.classList.toggle('is-admin', !!state.isOwner);
   // Un écran redessiné ne rejoue pas l'animation d'arrivée (sinon le podium clignote)
   document.querySelectorAll('.view.entree').forEach(function(v){ v.classList.remove('entree'); });
   renderPill(); renderNotice(); renderPhotosLink(); renderPodium(false); renderExtras(); renderGrid(); renderSaveBar();
@@ -3206,9 +3219,11 @@ function connect(){
   // Pas de compte mémorisé : on montre tout de suite la connexion ; sinon l'écran d'attente reste jusqu'aux données
   if (!state.uid) finBoot();
   setTimeout(finBoot, 12000);
-  const code = lsGet(LS_ADMIN);
-  if (typeof code === 'string' && code) {
-    api('checkCode', code).then(function(ok){ if (ok) { state.adminCode = code; state.isOwner = true; renderAll(); refresh(); } else lsDel(LS_ADMIN); }, function(){});
+  // L'ancien code organisateur mémorisé sur le téléphone est oublié : on démarre en joueur
+  if (lsGet(LS_ADMIN)) lsDel(LS_ADMIN);
+  const code = adminGet();
+  if (code) {
+    api('checkCode', code).then(function(ok){ if (ok) { state.adminCode = code; state.isOwner = true; renderAll(); refresh(); } else adminDel(); }, function(){});
   }
   const timer = setTimeout(function(){
     if (state.loading) { state.loading = false; state.netNote = 'Impossible de joindre les pronos pour l’instant. Vérifie ta connexion.'; renderAll(); }
@@ -3257,19 +3272,15 @@ $('#pill').addEventListener('click', function(){
     t = setTimeout(function(){ n = 0; }, 1500);
     if (n < 5) return;
     n = 0;
+    // 5 touches en mode organisateur : on en sort
+    if (state.isOwner) { quitterOrga('🐷 Mode organisateur fermé : tu es un joueur comme les autres'); return; }
     setTab('friends');
-    if (state.isOwner) {
-      renderFriends();
-      toast('Tu es déjà en mode organisateur 🐷👑');
-      const o = document.querySelector('#view-friends .owner'); if (o) goTo(o);
-      return;
-    }
     // Connecté avec le compte de l'organisateur : on passe directement, sans code
     if (state.api && state.uid && state.code) {
       api('organisateurDepuisJoueur', authOpts()).then(function(code){
         if (typeof code !== 'string' || !code) { ouvrirCodeOrga(); return; }
         state.adminCode = code; state.isOwner = true; state.loginOpen = false;
-        lsSet(LS_ADMIN, code); refresh(); renderAll(); setTab('friends');
+        adminSet(code); refresh(); renderAll(); setTab('friends');
         toast('🐷👑 Mode organisateur activé');
         const o = document.querySelector('#view-friends .owner'); if (o) goTo(o);
       }, function(){ ouvrirCodeOrga(); });
