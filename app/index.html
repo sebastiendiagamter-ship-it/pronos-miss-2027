@@ -1,0 +1,3296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#e0218a">
+<title>Pronos Miss France 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Rose Barbie entre potes : scène rose vif, cartes rose pâle, magenta profond pour l'action, or réservé aux médailles. */
+  /* Layout : appli téléphone plein écran — en-tête magenta, scène rose qui défile, barre d'onglets en bas */
+  --bg:#ff8cc6;
+  --hot:#e0218a;
+  --surface:#fff5fa;
+  --surface-2:#ffe1ef;
+  --line:rgba(176,20,104,.22);
+  --gold:#d1127a;
+  --gold-soft:#8e0b52;
+  --rose:#e8127f;
+  --ink:#3b0a27;
+  --muted:#6e2550;
+  --good:#16865a;
+  --medal:#e9b949;
+  --silver:#cfd5e3;
+  --bronze:#c88a5a;
+  --display:"Fredoka", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+  --body:"Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;
+  background:radial-gradient(120% 50% at 50% 0%, rgba(255,255,255,.35), transparent 60%), var(--bg)}
+
+/* En-tête */
+.top{padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;gap:12px;align-items:center;background:var(--hot);color:#fff;box-shadow:0 2px 10px rgba(142,11,82,.25)}
+.emblem{width:50px;height:50px;flex:none;filter:drop-shadow(0 2px 3px rgba(80,0,40,.3))}
+.top-text{min-width:0}
+.top h1{font-family:var(--display);font-weight:700;font-size:22px;line-height:1.1;margin:0;text-wrap:balance}
+.top h1 em{color:#ffe0f0;font-style:normal}
+.top .sub{font-size:12px;color:rgba(255,255,255,.88);margin-top:3px}
+.pill{margin-left:auto;flex:none;font:700 12px var(--body);letter-spacing:.04em;padding:6px 10px;border-radius:999px;border:1.5px solid #fff;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill.closed{background:#fff;color:var(--hot)}
+.pill{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15;padding:5px 10px;border-radius:14px}
+.pill small{font:700 9px/1.2 var(--body);letter-spacing:.04em;text-transform:uppercase;opacity:.85;white-space:normal;text-align:center;max-width:120px}
+.pill b{font:700 12px var(--body);font-variant-numeric:tabular-nums}
+.top-text .pill{margin:8px 0 0;display:inline-flex;flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:center;text-align:center;gap:2px 8px;border-radius:999px;padding:5px 12px}
+.top-text .pill small{max-width:none;white-space:nowrap}
+/* Dernière heure : rouge sur blanc · dernière demi-heure : texte doublé · dernier quart : clignote */
+.top-text .pill.urgent{background:#fff;color:#e3001b;border-color:#e3001b;box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+.top-text .pill.urgent small{opacity:1}
+.top-text .pill.big small{font-size:14px;white-space:nowrap}
+.top-text .pill.big b{font-size:24px}
+.top-text .pill.blink{animation:blink 1s ease-in-out infinite}
+@keyframes blink{50%{opacity:.12}}
+.top-text .pill.alarm{cursor:pointer}
+.top-text .pill small.pill-note{font-size:11px;white-space:normal;flex-basis:100%}
+
+/* Scène */
+#stage{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px 24px}
+.view{display:flex;flex-direction:column;gap:18px}
+.view[hidden]{display:none}
+h2{font-family:var(--display);font-weight:600;font-size:24px;line-height:1.15;margin:0;text-wrap:balance}
+h3{font-family:var(--display);font-weight:600;font-size:19px;margin:0}
+.muted{color:var(--muted);font-size:13px;margin:4px 0 0}
+.eyebrow{font:700 11px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-soft)}
+.fine{font-size:11px;color:var(--muted);text-align:center;margin:4px 0 0}
+
+.notice{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--rose);border-radius:12px;padding:10px 12px;font-size:13px}
+.notice:empty{display:none}
+[hidden]{display:none!important}
+.ident{display:flex;flex-direction:column;gap:10px}
+.linkbtn{background:none;border:0;padding:0;color:var(--gold-soft);font:600 13px var(--body);text-decoration:underline;cursor:pointer;align-self:flex-start}
+.login,.signup{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);margin:0}
+#signup{display:flex;flex-direction:column;gap:10px;margin:0}
+.login[hidden],#signup[hidden]{display:none}
+.auth-title{margin:0;font-size:19px}
+.auth-switch{align-self:center;text-align:center;font-size:14px}
+.who-line{margin:0;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+/* Photo du joueur */
+.me-row{display:flex;gap:12px;align-items:flex-end}
+.me-row .field{flex:1;min-width:0}
+.me-av{flex:none;width:64px;height:64px;border-radius:50%;padding:0;margin-bottom:-6px;border:2px dashed var(--gold-soft);background:var(--surface);color:var(--gold-soft);position:relative;overflow:hidden;cursor:pointer;display:grid;place-items:center;font:700 11px/1.15 var(--body);text-align:center}
+.me-av b{display:block;font-size:22px;line-height:1}
+.me-av.has-photo{border:2px solid #fff;box-shadow:0 2px 8px rgba(142,11,82,.3)}
+.me-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.me-av:disabled{cursor:default;opacity:.7}
+.me-actions{margin:0;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.me-actions .linkbtn{font-size:12px}
+.note-who{display:inline-flex;align-items:center;gap:6px}
+.board-who{display:inline-flex;align-items:center;gap:8px;min-width:0}
+
+/* Prénom */
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span{font:600 12px var(--body);color:var(--muted);letter-spacing:.02em}
+.input,select{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px}
+.input::placeholder,textarea::placeholder{color:#b07896}
+
+/* Podium à remplir */
+.podium{display:flex;flex-direction:column;gap:10px}
+.slot{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;transition:border-color .2s, box-shadow .2s}
+.slot.is-active{border-color:var(--gold);box-shadow:0 0 0 3px rgba(209,18,122,.18)}
+.slot-head{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;text-align:left;cursor:pointer;width:100%;padding-right:34px}
+.slot-head:disabled{cursor:default}
+.medal{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 17px var(--display);color:#1a1405}
+.m1{background:linear-gradient(145deg,#f7dc8a,var(--medal))}
+.m2{background:linear-gradient(145deg,#f2f4f9,var(--silver))}
+.m3{background:linear-gradient(145deg,#e8b48a,var(--bronze))}
+.medal.pig{width:46px;height:46px;background:none;border-radius:0;filter:drop-shadow(0 1px 2px rgba(80,0,40,.28))}
+.medal.pig svg{width:100%;height:100%;display:block}
+.slot-label{flex:1;min-width:0;display:flex;flex-direction:column}
+.slot-title{font:600 15px var(--body)}
+.slot-sub{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.slot.is-filled .slot-sub{color:var(--gold-soft)}
+.slot-x{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font-size:18px;line-height:1;cursor:pointer}
+.comment{width:100%;resize:vertical;min-height:58px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:15px}
+.comment-ro{margin:0;font-size:14px;font-style:italic;color:var(--gold-soft);padding:0 4px 2px 46px}
+
+/* Avatars (initiales) */
+.av{--h:220;flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 32% 26%, hsl(var(--h) 52% 60%), hsl(var(--h) 46% 26%) 78%);
+  border:2px solid rgba(255,255,255,.85);font:600 19px var(--display);color:#fff;letter-spacing:.02em;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.av{position:relative;overflow:hidden}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.av.has-photo{color:transparent;text-shadow:none}
+.av-tile{width:74px;height:74px;font-size:24px}
+.tile.has-photo{padding-top:6px}
+.tile-photo{display:block;width:100%;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:var(--surface-2);border:2px solid rgba(209,18,122,.25)}
+.tile-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.tile.is-picked .tile-photo{border-color:var(--gold)}
+.av-lg{width:66px;height:66px;font-size:22px}
+.av-sm{width:40px;height:40px;font-size:14px}
+.av-xs{width:30px;height:30px;font-size:11px}
+.av-xl{width:92px;height:92px;font-size:30px}
+.av-xxs{width:24px;height:24px;font-size:9px;border-width:1.5px}
+.stand-photo{display:block;width:100%;max-width:150px;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--surface-2);border:3px solid #fff;box-shadow:0 4px 14px rgba(142,11,82,.25)}
+.stand-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.stand-photo.r1{max-width:180px;border-color:var(--medal)}
+.stand-photo.r2{border-color:var(--silver)}
+.stand-photo.r3{border-color:var(--bronze)}
+.feed{display:flex;flex-direction:column;gap:8px}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.note-body{min-width:0;flex:1}
+.note-head{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-size:14px}
+.note-tag{font:600 11px var(--body);color:var(--muted)}
+.note-text{margin:4px 0 0;font-size:14px;font-style:italic;color:var(--gold-soft);overflow-wrap:anywhere}
+
+/* Liste des candidates */
+.list-head,.slot,#podium{scroll-margin-top:12px}
+.list-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.search{position:relative}
+.search .input{padding-left:36px}
+.input.locked{background:transparent;border-color:transparent;padding-left:0;font-weight:700;pointer-events:none}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:10px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:14px 6px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;cursor:pointer;transition:transform .15s, border-color .2s, background .2s}
+.tile:active{transform:scale(.97)}
+.tile:disabled{cursor:default;opacity:.75}
+.tile.is-picked{border-color:var(--gold);background:linear-gradient(180deg, rgba(209,18,122,.14), var(--surface) 70%)}
+.t-name{font:600 13px/1.25 var(--body);overflow-wrap:anywhere}
+.t-region{font:600 10px/1.3 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chip{display:inline-block;font:700 10px var(--body);letter-spacing:.04em;padding:2px 7px;border-radius:999px;background:rgba(232,18,127,.12);color:var(--rose)}
+.badge{position:absolute;top:6px;right:6px;font:700 10px var(--body);padding:3px 7px;border-radius:999px;color:#1a1405}
+.b1{background:var(--medal)} .b2{background:var(--silver)} .b3{background:var(--bronze)}
+.empty{color:var(--muted);text-align:center;padding:24px 8px;font-size:14px}
+.photos-link{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--gold);border-radius:14px;padding:12px 14px}
+.photos-link svg{flex:none;width:26px;height:26px;color:var(--gold)}
+.photos-link b{display:block;font:700 15px var(--body);color:var(--gold-soft)}
+.photos-link small{display:block;font-size:12px;color:var(--muted)}
+.photos-link .arrow{margin-left:auto;font-size:18px;color:var(--gold)}
+
+/* Barre d'enregistrement */
+/* Collée juste au-dessus des onglets (hors de la zone qui défile) : rien ne passe dessous */
+.savebar{flex:none;padding:8px 16px 6px;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -4px 12px rgba(142,11,82,.08);display:flex;flex-direction:column;gap:4px}
+.savebar[hidden],.app.booting .savebar{display:none}
+.savebar .btn{padding:11px 16px}
+#save-msg:empty{display:none}
+.btn{border:0;border-radius:14px;padding:13px 16px;font:700 15px var(--body);cursor:pointer}
+.btn.gold{background:linear-gradient(145deg,#ff4fa8,var(--gold));color:#fff;box-shadow:0 3px 10px rgba(142,11,82,.25)}
+.btn.gold:disabled{background:var(--surface-2);color:var(--muted);cursor:default;box-shadow:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);padding:9px 12px;font-size:13px}
+.btn.danger{background:transparent;border:1px solid rgba(232,18,127,.45);color:var(--rose);padding:6px 10px;font-size:12px}
+#save-msg{font-size:12px;color:var(--muted);text-align:center;min-height:16px}
+
+/* Verrou avant prono */
+.gate{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.gate svg{width:44px;height:44px;color:var(--gold)}
+/* Inscriptions à valider (organisateur) */
+.pend{display:flex;flex-direction:column;gap:8px}
+.pend-item{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--gold)}
+.pend-head{display:flex;align-items:center;gap:10px}
+.pend-head b{flex:1;min-width:0;font-size:15px;overflow-wrap:anywhere}
+.pend-head small{font-size:11px;color:var(--muted)}
+.pend-picks{margin:0;padding:0;list-style:none;font-size:13px;color:var(--gold-soft)}
+.pend-actions{display:flex;gap:8px}
+.pend-actions .btn{flex:1;padding:10px 12px;font-size:14px}
+.pend-badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--hot);color:#fff;font:700 12px var(--body);vertical-align:middle}
+.wait-tag{font-weight:700;color:var(--hot)}
+
+/* Podium du groupe */
+.stand{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px}
+.stand-col{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
+.stand-name{font:600 13px/1.2 var(--body);overflow-wrap:anywhere}
+.stand-pct{font-size:11px;color:var(--muted)}
+.step{width:100%;border-radius:10px 10px 4px 4px;display:grid;place-items:center;font:700 22px var(--display);color:#1a1405}
+.step.s1{height:84px;background:linear-gradient(180deg,#f7dc8a,var(--medal))}
+.step.s2{height:62px;background:linear-gradient(180deg,#f2f4f9,var(--silver))}
+.step.s3{height:46px;background:linear-gradient(180deg,#e8b48a,var(--bronze))}
+
+/* Classement */
+.rank{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rank-row{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.rank-n{flex:none;width:20px;text-align:center;font:700 16px var(--display);color:var(--gold);font-variant-numeric:tabular-nums}
+.rank-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.rank-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.rank-name{font:600 14px var(--body);overflow-wrap:anywhere}
+.rank-pts{flex:none;font:700 13px var(--body);color:var(--gold-soft);font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--rose),var(--gold))}
+.rank-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px;color:var(--muted)}
+.cnt{font:600 10px var(--body);padding:2px 7px;border-radius:999px;background:var(--surface-2);color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* Résultat officiel */
+.result{border:1px solid var(--gold);border-radius:16px;padding:14px;background:linear-gradient(180deg, rgba(233,185,73,.22), var(--surface));display:flex;flex-direction:column;gap:10px}
+.result-row{display:flex;align-items:center;gap:10px;font-size:14px}
+
+/* Pronos des amis */
+.cards{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.card.mine{border-color:rgba(232,18,127,.6)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.who{font:700 16px var(--body);display:flex;align-items:center;gap:8px}
+.who small{font:600 11px var(--body);color:var(--rose);margin-left:6px}
+.when{font-size:11px;color:var(--muted)}
+.score{font:700 13px var(--body);padding:4px 10px;border-radius:999px;background:var(--gold);color:#fff;font-variant-numeric:tabular-nums}
+.pick{display:flex;gap:10px;align-items:flex-start}
+.pick-body{min-width:0;flex:1}
+.pick-line{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.pick-rank{font:700 10px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pick-name{font:600 14px var(--body)}
+.pick-pts{font:700 11px var(--body);color:var(--good)}
+.pick-c{margin:3px 0 0;font-size:13px;font-style:italic;color:var(--gold-soft);overflow-wrap:anywhere}
+.board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.board li{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:14px}
+.board li:first-child{border-color:var(--medal)}
+.board b{font-variant-numeric:tabular-nums;color:var(--gold-soft)}
+
+/* Espace organisateur */
+.owner{border:1px dashed var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}
+.res-grid{display:flex;flex-direction:column;gap:10px}
+.ph-box{border-top:1px solid var(--line);padding-top:12px}
+.ph-box summary{cursor:pointer;font:600 15px var(--body);list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ph-box summary::-webkit-details-marker{display:none}
+.ph-box summary::after{content:"▾";color:var(--gold)}
+.ph-box[open] summary::after{content:"▴"}
+.ph-count{font:700 12px var(--body);color:var(--gold-soft);font-variant-numeric:tabular-nums;margin-left:auto}
+.ph-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.ph-row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:var(--surface)}
+.ph-name{flex:1;min-width:0;font:600 13px/1.25 var(--body);overflow-wrap:anywhere}
+.ph-name small{display:block;font:500 11px var(--body);color:var(--muted)}
+.ph-actions{display:flex;gap:6px;flex:none}
+.ph-row{flex-wrap:wrap}
+.ph-help{flex-basis:100%;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+.ph-step{display:flex;gap:8px;align-items:flex-start;font-size:13px}
+.ph-step i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 11px var(--body);font-style:normal;background:var(--gold);color:#fff}
+.ph-search{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font:700 14px var(--body);color:#fff;background:linear-gradient(145deg,#ff4fa8,var(--gold));border-radius:12px;padding:11px 12px}
+.ph-help .file-btn{text-align:center;padding:11px 12px;font-size:14px}
+.file-btn{position:relative;overflow:hidden}
+.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.file-btn:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+
+/* Onglets */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:rgba(255,245,250,.97);padding-bottom:env(safe-area-inset-bottom)}
+.tab{background:none;border:0;color:var(--muted);font:600 11px var(--body);padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.tab svg{width:22px;height:22px}
+.tab[aria-selected="true"]{color:var(--gold)}
+
+/* Fenêtre candidate : photos à faire défiler */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(60,8,38,.55);display:flex;align-items:flex-end;justify-content:center;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sheet{width:100%;max-width:520px;max-height:94vh;overflow-y:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;gap:12px;box-shadow:0 -6px 24px rgba(60,8,38,.35);animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media (min-width:600px){.modal{align-items:center}.sheet{border-radius:22px}}
+.sheet-head{display:flex;align-items:flex-start;gap:10px}
+.sheet-head h3{flex:1;min-width:0;font-size:22px}
+.sheet-head small{display:block;font:600 13px var(--body);color:var(--gold-soft);margin-top:2px}
+.x-btn{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--surface);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.car-wrap{position:relative}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:16px;background:var(--surface-2)}
+.car::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:3/4;max-height:62vh;display:grid;place-items:center;overflow:hidden}
+.slide img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;display:block}
+.slide .av{width:120px;height:120px;font-size:40px}
+.car-nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:var(--ink);font-size:20px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.car-nav.prev{left:8px}.car-nav.next{right:8px}
+.car-count{position:absolute;top:10px;right:10px;background:rgba(60,8,38,.65);color:#fff;font:700 12px var(--body);padding:4px 9px;border-radius:999px}
+.dots{display:flex;justify-content:center;gap:6px;min-height:8px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(142,11,82,.25)}
+.dots i.on{background:var(--hot)}
+.sheet-note{margin:0;text-align:center;font-size:13px;color:var(--muted)}
+.sheet .btn{width:100%}
+.btn.line{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+/* Photos multiples (organisateur) */
+.ph-thumbs{display:flex;flex-wrap:wrap;gap:8px}
+.ph-thumb{position:relative;width:64px;aspect-ratio:3/4;border-radius:8px;overflow:hidden;border:2px solid var(--line);background:var(--surface)}
+.ph-thumb.main{border-color:var(--gold)}
+.ph-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ph-thumb .t-x{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(60,8,38,.75);color:#fff;font-size:14px;line-height:1;cursor:pointer}
+.ph-thumb .t-star{position:absolute;left:2px;bottom:2px;border:0;border-radius:6px;background:rgba(255,255,255,.9);color:var(--gold-soft);font:700 10px var(--body);padding:2px 4px;cursor:pointer}
+.ph-thumb .t-main{position:absolute;left:0;right:0;bottom:0;background:var(--gold);color:#fff;font:700 9px var(--body);text-align:center;padding:2px 0}
+.share-btn{width:100%;margin-top:4px}
+.share-ov{position:fixed;inset:0;z-index:70;background:rgba(60,8,38,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px)}
+.share-img{max-width:100%;max-height:58vh;border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.45);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.share-hint{margin:0;max-width:420px;color:rgba(255,255,255,.9);font:600 13px/1.4 var(--body);text-align:center}
+.share-links{margin:0;max-width:420px;color:#fff;font:600 14px/1.5 var(--body);text-align:center}
+.share-links a{color:#fff;font-weight:800;text-decoration:underline}
+.share-hint.strong{background:#fff;color:var(--ink);font-size:15px;padding:10px 14px;border-radius:14px}
+.share-actions{display:flex;gap:10px;width:100%;max-width:420px}
+.share-actions .btn{flex:1}
+.share-actions .btn.ghost{background:#fff;color:var(--ink)}
+.confettis{position:fixed;inset:0;z-index:80;pointer-events:none}
+.fete{position:fixed;left:50%;top:50%;z-index:79;transform:translate(-50%,-50%);width:min(86vw,400px);box-sizing:border-box;background:#fff;border:3px solid var(--hot);border-radius:26px;padding:20px 22px 22px;text-align:center;box-shadow:0 18px 40px rgba(60,8,38,.4);animation:fete-in .45s cubic-bezier(.2,1.4,.4,1) both}
+.fete.out{opacity:0;transition:opacity .35s}
+.fete-pig{width:110px;height:110px;margin:-76px auto 8px;animation:fete-dance .55s ease-in-out infinite alternate}
+.fete-pig svg{width:100%;height:100%;display:block}
+.fete-txt{margin:0;font:700 18px/1.4 var(--body);color:var(--ink)}
+@keyframes fete-in{from{transform:translate(-50%,-50%) scale(.6);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes fete-dance{0%{transform:rotate(-14deg)}50%{transform:rotate(0) translateY(-12px)}100%{transform:rotate(14deg)}}
+.fun-badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.fun-badge{background:#fff0f7;color:var(--ink);border:1.5px solid #ffc2e0;border-radius:999px;padding:4px 10px;font:700 12.5px var(--body);cursor:pointer}
+.fun-list{display:flex;flex-direction:column;gap:10px}
+.fun-row{background:var(--surface);border-radius:16px;padding:10px 12px}
+.fun-row .fun-badges{margin-bottom:0}
+.xbox{background:var(--surface);border-radius:18px;padding:14px 16px;margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.xtitle{margin:0;font-size:18px}
+.xbox .muted{margin:0}
+.conf-range{width:100%;accent-color:var(--hot)}
+.conf-lab{margin:0;text-align:center;font:800 16px var(--body);color:var(--ink)}
+.bonus-ans{margin:-2px 0 4px;font:700 13px var(--body);color:var(--muted)}
+.bonus-ans.ok{color:var(--good)}
+.elim-me{flex-direction:row;align-items:center;gap:12px;background:#fff;border:2px dashed var(--hot)}
+.elim-me p{margin:0;font:600 15px/1.4 var(--body)}
+.cry{font-size:42px;animation:fete-dance .8s ease-in-out infinite alternate}
+.card-x{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip-conf,.chip-elim{border-radius:999px;padding:3px 10px;font:700 12.5px var(--body);background:#fff4cc;color:#6e4a00}
+.chip-conf.lost{background:#ffe0e0;color:#a01818}
+.chip-elim{background:#ffe0ec;color:#8e0b52}
+.card-bonus{margin:0;font:600 12.5px var(--body);color:var(--muted)}
+.reacts{display:flex;gap:6px;flex-wrap:wrap}
+.react{border:1.5px solid #ffc2e0;background:#fff;border-radius:999px;padding:4px 11px;font:700 14px var(--body);color:var(--ink);cursor:pointer}
+.react.on{background:var(--hot);border-color:var(--hot);color:#fff}
+.react:disabled{opacity:1;cursor:default}
+.react-who{margin:4px 0 0;font:600 12px var(--body);color:var(--muted)}
+.cry-sm{margin-left:auto;font-size:20px}
+.elim-txt{margin:4px 0 0}
+.top-grid{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.top-pick{border:1.5px solid #ffc2e0;background:#fff;border-radius:999px;padding:5px 10px;font:700 12.5px var(--body);color:var(--ink);cursor:pointer}
+.top-pick.on{background:var(--hot);color:#fff;border-color:var(--hot)}
+.owner-x{display:flex;flex-direction:column;gap:18px;margin-top:12px}
+.owner-x h4{margin:0 0 2px;font-size:16px}
+.dip-btn{width:100%;margin-top:10px}
+.live{background:#fff;border:2px solid var(--hot);border-radius:18px;padding:12px 14px;margin:0 0 14px}
+.live-h{display:flex;align-items:center;gap:8px;font:800 13px var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--hot)}
+.live-dot{width:10px;height:10px;border-radius:50%;background:var(--hot);animation:livepulse 1.2s ease-in-out infinite}
+@keyframes livepulse{50%{opacity:.2}}
+.live ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;font:600 14.5px/1.35 var(--body);color:var(--ink)}
+.owner-live{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.step-h{display:flex;align-items:flex-start;gap:10px;margin-top:10px}
+.step-n{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--hot);color:#fff;display:grid;place-items:center;font:800 15px var(--body)}
+.step-h h4{margin:3px 0 0;font-size:17px}
+.step-h .muted{margin:2px 0 0;font-size:12.5px}
+.owner-more{margin-top:18px;background:var(--surface);border-radius:16px;padding:12px 14px}
+.owner-more summary{font:700 15px var(--body);cursor:pointer}
+.owner-more > *:not(summary){margin-top:12px}
+.links{display:flex;flex-direction:column;gap:8px}
+.link-row{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border-radius:14px;padding:12px 14px;color:var(--ink);font:700 15px var(--body);text-decoration:none}
+.link-go{color:var(--hot);font-size:18px}
+.trib{margin:4px 0 14px}
+.trib-m{border-top:1px solid #ffd0e6;padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.trib-m.open{background:#fff;border:2px solid var(--hot);border-radius:16px;padding:10px 12px}
+.trib-t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.trib-notes{display:flex;gap:6px}
+.trib-b{flex:1;border:0;background:#fff0f7;border-radius:12px;padding:8px 0;font-size:24px;filter:grayscale(1);opacity:.45;cursor:pointer}
+.trib-b.on{filter:none;opacity:1;background:#ffd6ea}
+.trib-mine{margin:0;font-size:12.5px}
+.trib-res{margin:0;font:700 15px var(--body);color:var(--ink)}
+.own-block{display:flex;flex-direction:column;gap:8px}
+.own-list{display:flex;flex-direction:column;gap:6px}
+.own-row{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:8px 10px;font:600 14px var(--body)}
+.own-row span{flex:1}
+.btn.mini{width:auto;padding:6px 10px;font-size:12.5px;min-height:0}
+.suivi-row{background:#fff;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.suivi-st{margin:0;font:600 13px var(--body);color:#a01818}
+.suivi-st.ok{color:var(--good)}
+.suivi-row a.btn{align-self:flex-start;text-decoration:none}
+/* ===== Effets visuels (ouverture, cascade, bandeau, compteurs, barres, onglets) — inspirés du Club 41 ===== */
+/* Tout passe par transform / opacity (animé par la carte graphique) pour rester fluide sur iPhone */
+@keyframes fxMonteM{from{transform:translate3d(0,105%,0)}}
+@keyframes fxHaut{from{opacity:0;transform:translate3d(0,14px,0)}}
+@keyframes fxFilet{from{transform:scaleX(0)}}
+@keyframes fxBarre{from{transform:scaleX(0)}}
+@keyframes fxHauteur{from{transform:scaleY(0)}}
+@keyframes fxDefile{to{transform:translate3d(-50%,0,0)}}
+@keyframes fxBoing{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes fxSalut{0%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}30%{transform:rotate(-8deg)}45%{transform:rotate(16deg)}60%{transform:rotate(-4deg)}75%{transform:rotate(10deg)}}
+@keyframes fxEntre{from{opacity:0;transform:translate3d(0,24px,0)}}
+.slide-wait{display:grid;place-items:center;background:var(--surface-2)}
+.slide-pig{font-size:44px;animation:fete-dance .55s ease-in-out infinite alternate}
+.gw{opacity:0}
+@keyframes spSpin{from{transform:rotateY(-90deg) scale(.55)}to{transform:rotateY(720deg) scale(1)}}
+@keyframes spLu{0%,45%{transform:translate3d(-140%,0,0) skewX(-20deg)}100%{transform:translate3d(140%,0,0) skewX(-20deg)}}
+@keyframes spOm{from{transform:scaleX(.3);opacity:0}}
+@keyframes spRay{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes spApp{from{opacity:0}}
+@keyframes topReflet{0%{transform:translate3d(-100%,0,0) skewX(-20deg)}25%,100%{transform:translate3d(260%,0,0) skewX(-20deg)}}
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0 20px;color:#fff;text-align:center;cursor:pointer;overflow:hidden;background:radial-gradient(circle at 50% 40%,#ff63b4 0%,var(--hot) 42%,#7a0846 100%);transition:opacity .55s ease;will-change:opacity}
+#splash.out{opacity:0;pointer-events:none}
+#splash .sp-sz{position:relative;width:150px;height:150px;perspective:700px}
+#splash .sp-ray{position:absolute;left:50%;top:50%;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:50%;overflow:hidden;opacity:.9;-webkit-mask:radial-gradient(circle,#000 10%,transparent 68%);mask:radial-gradient(circle,#000 10%,transparent 68%);animation:spApp .8s .3s both;pointer-events:none}
+#splash .sp-ray::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.15) 0 4%,transparent 4% 12.5%);will-change:transform;animation:spRay 24s linear infinite}
+#splash .sp-coin{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;animation:spSpin 2.2s cubic-bezier(.22,.61,.36,1) both}
+#splash .sp-face{position:absolute;inset:0;border-radius:50%;background:#fff;border:6px solid #ffd3e9;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+#splash .sp-face svg{display:block;width:100%;height:100%}
+#splash .sp-back{transform:rotateY(180deg)}
+#splash .sp-lu{position:absolute;inset:6px;border-radius:50%;overflow:hidden;pointer-events:none;-webkit-mask-image:-webkit-radial-gradient(white,black)}
+#splash .sp-lu::before{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);will-change:transform;animation:spLu 2.4s .1s ease-out both}
+#splash .sp-om{width:112px;height:16px;margin-top:6px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,0,30,.4),transparent);animation:spOm 2.2s cubic-bezier(.22,.61,.36,1) both}
+#splash .sp-nm{overflow:hidden;padding:4px 10px 2px;margin-top:6px}
+#splash .sp-nm b{display:block;font:700 27px/1.15 var(--display);text-shadow:0 2px 10px rgba(70,0,35,.35);animation:fxMonteM .7s 1.2s cubic-bezier(.2,.8,.2,1) both}
+#splash .sp-nm em{font-style:normal;color:#ffe08a}
+#splash .sp-ft{height:4px;width:170px;border-radius:4px;background:#ffe08a;transform-origin:left;animation:fxFilet .7s 1.5s cubic-bezier(.7,0,.2,1) both}
+#splash .sp-ss{min-height:30px;margin-top:8px;font:600 21px var(--display)}
+#splash .sp-ss:not(:empty){animation:fxHaut .5s cubic-bezier(.2,.8,.2,1) both}
+#splash .sp-ss:not(:empty)::after{content:"\1F44B";display:inline-block;margin-left:.3em;transform-origin:70% 75%;animation:fxSalut 1.2s .35s ease-in-out both}
+header.top{position:relative;overflow:hidden}
+header.top::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);transform:translate3d(-100%,0,0);will-change:transform;animation:topReflet 9s 3s ease-in-out infinite}
+.ticker{flex:none;overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,#a3105a,#c8197a);color:#fff;font:600 12px var(--body);padding:5px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
+.ticker[hidden]{display:none}
+.ticker .tr{display:inline-flex;will-change:transform;animation:fxDefile var(--d,40s) linear infinite}
+.ticker .tr>span{padding:0 12px}
+.ticker .tr>i{font-style:normal;opacity:.5}
+.ticker:active .tr{animation-play-state:paused}
+.tabs{position:relative;background:rgba(255,245,250,.94)}
+.tabs::before{content:"";position:absolute;left:6px;top:4px;width:calc(100% / 4 - 12px);height:48px;border-radius:16px;background:rgba(224,33,138,.1);box-shadow:inset 0 0 0 1.5px rgba(224,33,138,.32);transform:translate3d(calc(var(--ti,0) * (100% + 12px)),0,0);transition:transform .45s cubic-bezier(.3,1.3,.5,1);opacity:0;pointer-events:none;will-change:transform}
+.tabs.pl::before{opacity:1}
+.tab{position:relative;z-index:1}
+.tab[aria-selected="true"] svg{animation:fxBoing .45s cubic-bezier(.3,1.6,.5,1)}
+.rva{animation:fxEntre .5s cubic-bezier(.2,.8,.2,1) backwards}
+.view.entree .bar span{transform-origin:0 50%;animation:fxBarre 1s cubic-bezier(.2,.8,.2,1) both}
+/* Podium : les marches montent (3e, 2e, puis 1re), puis chaque Miss apparaît sur sa marche, la gagnante en dernier */
+@keyframes fxMarche{from{opacity:0;transform:translate3d(0,70%,0)}}
+@keyframes fxPodPhoto{from{opacity:0;transform:translate3d(0,18px,0) scale(.7)}}
+@keyframes fxPodTexte{from{opacity:0;transform:translate3d(0,8px,0)}}
+@keyframes fxOrLueur{0%,100%{box-shadow:0 0 0 0 rgba(233,185,73,0)}50%{box-shadow:0 0 0 8px rgba(233,185,73,.45)}}
+.view.entree .step{animation:fxMarche .55s cubic-bezier(.2,.8,.2,1) both}
+.view.entree .step.s3{animation-delay:0s}
+.view.entree .step.s2{animation-delay:.12s}
+.view.entree .step.s1{animation-delay:.24s}
+.view.entree .stand-photo{animation:fxPodPhoto .5s cubic-bezier(.3,1.5,.5,1) both}
+.view.entree .stand-col:nth-child(3) .stand-photo{animation-delay:.4s}
+.view.entree .stand-col:nth-child(1) .stand-photo{animation-delay:.55s}
+.view.entree .stand-col:nth-child(2) .stand-photo{animation:fxPodPhoto .55s .75s cubic-bezier(.3,1.5,.5,1) both,fxOrLueur 1s 1.3s ease-in-out 2}
+.view.entree .stand-name,.view.entree .stand-pct{animation:fxPodTexte .4s ease-out both}
+.view.entree .stand-col:nth-child(3) :is(.stand-name,.stand-pct){animation-delay:.55s}
+.view.entree .stand-col:nth-child(1) :is(.stand-name,.stand-pct){animation-delay:.7s}
+.view.entree .stand-col:nth-child(2) :is(.stand-name,.stand-pct){animation-delay:.9s}
+@media (prefers-reduced-motion:reduce){#splash{display:none}.rva{animation:none}.ticker{overflow-x:auto}.ticker .tr{animation:none}header.top::after{display:none}}
+.app.booting #stage > *{display:none!important}
+.app.booting #stage::before{content:"🐷";display:block;text-align:center;font-size:64px;margin-top:26vh;animation:fete-dance .55s ease-in-out infinite alternate}
+.slot.is-out .slot-head{opacity:.6;filter:grayscale(.8)}
+.pick.is-out .pick-name,.rank-row.is-out .rank-main > :first-child{text-decoration:line-through}
+.pick.is-out .av,.rank-row.is-out .av,.stand-col.is-out .stand-visual,.stand-col.is-out img{filter:grayscale(1);opacity:.55}
+.rank-row.is-out{opacity:.65}
+.pick-out{font:700 11.5px var(--body);color:#8e0b52;background:#ffe0ec;border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap}
+#blague{z-index:61;position:fixed;left:50%;top:50%;width:min(88vw,440px);transform:translate(-50%,-50%) scale(.85);background:#fff;color:var(--ink);border:3px solid var(--hot);border-radius:22px;padding:18px 20px 18px 66px;font:700 17px/1.4 var(--body);box-shadow:0 10px 28px rgba(60,8,38,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#blague::before{content:"🐷";position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:38px}
+#blague.show{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+#toast{z-index:60;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translateX(-50%) translateY(12px);background:var(--ink);color:#fff;font:700 14px var(--body);padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;max-width:calc(100% - 32px);text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+/* Accès réservé : tant qu'on n'est pas connecté, seul le pavé connexion / inscription est visible */
+.app.gated #view-prono > :not(.notice):not(.ident){display:none!important}
+.app.gated #view-trend,.app.gated #view-friends,.app.gated #view-bonus,.app.gated .tabs{display:none!important}
+#signup-next{margin-top:4px}
+.signup-note{margin:0;font-size:13px;color:var(--muted);text-align:center}
+/* Âge et Instagram des candidates */
+.t-age{font:700 11px/1.2 var(--body);color:var(--ink)}
+.cand-extra{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:12px 0 4px}
+.cand-age{font:700 15px var(--body);color:var(--ink)}
+.ig-link{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--rose);font:700 14px var(--body);text-decoration:none}
+.ig-link svg{width:18px;height:18px}
+
+/* ===== Grand écran : l'appli prend tout l'écran sur tablette et PC ===== */
+@media (min-width:760px){
+  .app{max-width:none;width:100%}
+  .top{padding-left:max(28px, env(safe-area-inset-left));padding-right:max(28px, env(safe-area-inset-right))}
+  .top h1{font-size:26px}
+  .emblem{width:58px;height:58px}
+  #stage{padding:26px 32px 36px}
+  .view{width:100%;max-width:1000px;margin:0 auto;gap:22px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;align-items:start}
+  .stand{max-width:640px;margin-left:auto;margin-right:auto;width:100%}
+  .savebar{align-items:center;padding:10px 32px 8px}
+  .savebar .btn{width:100%;max-width:520px}
+  .modal{align-items:center;padding:20px}
+  .sheet{border-radius:22px;max-height:90vh;max-width:620px}
+}
+/* PC : menu des onglets sur la gauche, contenu au centre */
+@media (min-width:1100px){
+  .app{display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top top" "tick tick" "nav stage" "nav save"}
+  .app.gated{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "tick" "stage" "save"}
+  header.top{grid-area:top}
+  .ticker{grid-area:tick}
+  #stage{grid-area:stage;min-height:0}
+  .savebar{grid-area:save}
+  .tabs{grid-area:nav;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;padding:18px 12px;border-top:0;border-right:1px solid var(--line);background:rgba(255,245,250,.6)}
+  .tab{flex-direction:row;justify-content:flex-start;gap:12px;height:48px;box-sizing:border-box;padding:0 16px;font-size:15px;border-radius:14px}
+  .tab:hover{background:rgba(224,33,138,.06)}
+  .tabs::before{left:12px;top:18px;width:calc(100% - 24px);height:48px;border-radius:14px;transform:translate3d(0,calc(var(--ti,0) * 54px),0)}
+}
+.sheet.sans-anim{animation:none}
+/* Grand écran : logo, titre et compte à rebours centrés dans l'en-tête */
+@media (min-width:760px){ .top{justify-content:center} }
+</style>
+</head>
+<body>
+<div class="app booting">
+<div id="splash" aria-hidden="true"><div class="sp-sz"><div class="sp-ray"></div><div class="sp-coin"><div class="sp-face"></div><div class="sp-face sp-back"></div></div><div class="sp-lu"></div></div><div class="sp-om"></div><div class="sp-nm"><b>Pronos <em>Miss France</em> 2027</b></div><div class="sp-ft"></div><div class="sp-ss"></div></div>
+  <header class="top">
+    <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="31" fill="#fff"/>
+      <path d="M13 26 L15.5 11 L27 18.5 Z" fill="#ff8cc6" stroke="#b0145f" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M51 26 L48.5 11 L37 18.5 Z" fill="#ff8cc6" stroke="#b0145f" stroke-width="1.8" stroke-linejoin="round"/>
+      <ellipse cx="32" cy="36" rx="20" ry="17.5" fill="#ffb8da" stroke="#b0145f" stroke-width="1.8"/>
+      <path d="M24.5 16.5 L26 8.5 L29.6 12.6 L32 6.8 L34.4 12.6 L38 8.5 L39.5 16.5 Z" fill="#f4c64f" stroke="#b07d12" stroke-width="1.1" stroke-linejoin="round"/>
+      <circle cx="32" cy="7.3" r="1.4" fill="#ff4fa8"/>
+      <circle cx="19" cy="41" r="3.4" fill="#ff5fae" opacity=".45"/>
+      <circle cx="45" cy="41" r="3.4" fill="#ff5fae" opacity=".45"/>
+      <circle cx="24.5" cy="31.5" r="2.6" fill="#3b0a27"/>
+      <circle cx="39.5" cy="31.5" r="2.6" fill="#3b0a27"/>
+      <circle cx="25.4" cy="30.6" r=".9" fill="#fff"/>
+      <circle cx="40.4" cy="30.6" r=".9" fill="#fff"/>
+      <ellipse cx="32" cy="42" rx="9" ry="6.3" fill="#ff8cc6" stroke="#b0145f" stroke-width="1.8"/>
+      <ellipse cx="28.8" cy="42" rx="1.7" ry="2.5" fill="#8e0b52"/>
+      <ellipse cx="35.2" cy="42" rx="1.7" ry="2.5" fill="#8e0b52"/>
+    </svg>
+    <div class="top-text">
+      <h1>Pronos <em>Miss France</em> 2027</h1>
+      <div class="sub">La soirée de l’année · sam. 12 déc. · TF1</div>
+      <span class="pill" id="pill">J-…</span>
+    </div>
+  </header>
+<div class="ticker" id="ticker" hidden></div>
+
+  <main id="stage">
+    <section class="view" id="view-prono" aria-labelledby="t-prono">
+      <div class="notice" id="notice" role="status"></div>
+
+      <div class="ident">
+        <form class="login" id="login" autocomplete="on">
+          <h3 class="auth-title">Connecte-toi</h3>
+          <label class="field" for="login-pseudo"><span>Ton pseudo</span><input class="input" id="login-pseudo" name="username" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+          <label class="field" for="login-pin"><span>Ton code secret (4 chiffres)</span><input class="input" id="login-pin" name="password" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="current-password"></label>
+          <button class="btn gold" id="login-go" type="submit">Me connecter</button>
+        </form>
+        <button class="linkbtn auth-switch" id="to-signup" type="button">Pas encore de compte ? Inscris-toi pour voter</button>
+        <form class="signup" id="signup" autocomplete="on">
+          <h3 class="auth-title" id="signup-title">Crée ton compte</h3>
+          <div class="me-row">
+            <button class="me-av" id="me-av" type="button" aria-label="Prendre ton selfie"></button>
+            <label class="field" for="pseudo">
+              <span>Ton pseudo de la soirée (visible par tes amis)</span>
+              <input class="input" id="pseudo" name="username" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false">
+            </label>
+          </div>
+          <input type="file" id="me-file" accept="image/*" capture="user" hidden>
+          <p class="me-actions" id="me-actions"></p>
+<label class="field" for="region" id="region-field">
+<span>Ta région de cœur (pour le badge du chauvin 🍷)</span>
+<select class="input" id="region"><option value="">Choisis ta région…</option></select>
+</label>
+          <label class="field" for="pin" id="pin-field">
+            <span>Choisis ton code secret à 4 chiffres (il te servira à te reconnecter)</span>
+            <input class="input" id="pin" name="new-password" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" placeholder="••••">
+          </label>
+          <button class="btn gold" id="signup-next" type="submit">Continuer</button>
+          <p class="signup-note" id="signup-note">Ton compte sera créé quand tu valideras ton prono.</p>
+        </form>
+        <button class="linkbtn auth-switch" id="to-login" type="button">Déjà un compte ? Connecte-toi</button>
+        <p class="who-line" id="who-line" hidden></p>
+      </div>
+
+      <div>
+        <div class="eyebrow">Ton podium</div>
+        <h2 id="t-prono">Qui sera couronnée ?</h2>
+        <p class="muted">Touche une place, puis une candidate. Ajoute un commentaire sous chaque choix.</p>
+      </div>
+      <div class="podium" id="podium"></div>
+<div class="extras" id="extras"></div>
+
+      <div class="list-head" id="list-head">
+        <div>
+          <div class="eyebrow">Les 31 candidates</div>
+          <h3 id="grid-title">Choisis dans la liste</h3>
+        </div>
+      </div>
+      <a class="photos-link" id="photos-link" href="https://www.ici.fr/infos/medias-people/photos-miss-france-2027-decouvrez-les-visages-des-31-miss-regionales-en-lice-pour-la-couronne-6838543" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>
+        <span><b>Voir les portraits officiels</b><small id="photos-src">Les 31 candidates en photo · s’ouvre sur ici.fr</small></span>
+        <span class="arrow" aria-hidden="true">↗</span>
+      </a>
+      <label class="search" for="q">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="input" id="q" type="search" placeholder="Rechercher un nom ou une région" autocomplete="off">
+      </label>
+      <div class="grid" id="grid"></div>
+      <p class="fine">Jeu entre amis, sans argent, non officiel. Liste des candidates régionales élues en 2026.</p>
+
+      <div class="savebar">
+        <button class="btn gold" id="save" type="button" disabled>Valider mon prono</button>
+        <div id="save-msg" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-bonus" hidden aria-label="Questions bonus">
+<div id="bonus-box"></div>
+</section>
+<section class="view" id="view-trend" hidden></section>
+    <section class="view" id="view-friends" hidden></section>
+  </main>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="tab-prono" aria-selected="true" data-tab="prono" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 17 4.5 7l4.5 5 3-7 3 7 4.5-5L21 17Z"/><path d="M3.5 20.5h17" stroke-linecap="round"/></svg>
+      Mon prono
+    </button>
+    <button class="tab" role="tab" id="tab-bonus" aria-selected="false" data-tab="bonus" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="9" width="17" height="4" rx="1"/><path d="M5 13v7h14v-7M12 9v11"/><path d="M12 9c-1.5-3.5-5.5-4-5.5-1.5S10 9 12 9c2 0 5.5 0 5.5-1.5S13.5 5.5 12 9Z"/></svg>
+      Bonus
+    </button>
+    <button class="tab" role="tab" id="tab-trend" aria-selected="false" data-tab="trend" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>
+      Tendance
+    </button>
+    <button class="tab" role="tab" id="tab-friends" aria-selected="false" data-tab="friends" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.6.2 4.3 1.9 5 4.9"/></svg>
+      Les amis
+    </button>
+  </nav>
+</div>
+<div class="modal" id="modal" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Données ---------- */
+const CANDIDATES = [
+  ['alsace','Alsace','Chiara Blazevic'],
+  ['aquitaine','Aquitaine','Solène Videau'],
+  ['auvergne','Auvergne','Lina Berthelier'],
+  ['bourgogne','Bourgogne','Ilona Perrot'],
+  ['bretagne','Bretagne','Margot Ferré-Bernard'],
+  ['centre-val-de-loire','Centre-Val de Loire','Justine Bourrelier'],
+  ['champagne-ardenne','Champagne-Ardenne','Céline Leduc'],
+  ['corse','Corse','Satine Nomary'],
+  ['cote-d-azur',"Côte d'Azur",'May Haoues'],
+  ['franche-comte','Franche-Comté','Emma Ninot'],
+  ['guadeloupe','Guadeloupe','Julia Désirée',1],
+  ['guyane','Guyane','Sandra Justine',1],
+  ['ile-de-france','Île-de-France','Camilla Alash'],
+  ['languedoc','Languedoc','Candice Gauch'],
+  ['limousin','Limousin','Élise Escuriol'],
+  ['lorraine','Lorraine','Léane Froment'],
+  ['martinique','Martinique','Maureen-Alycia Lucéa-Merlin',1],
+  ['mayotte','Mayotte','Emma Saïd Issouf',1],
+  ['midi-pyrenees','Midi-Pyrénées','Carla Rachail'],
+  ['nord-pas-de-calais','Nord-Pas-de-Calais','Shana Mendes'],
+  ['normandie','Normandie','Pauline Gourlez'],
+  ['nouvelle-caledonie','Nouvelle-Calédonie','Lana Prost',1],
+  ['pays-de-la-loire','Pays de la Loire','Maëlle Hamon'],
+  ['picardie','Picardie','Marie Villez'],
+  ['poitou-charentes','Poitou-Charentes','Mandy Goudal'],
+  ['provence','Provence','Ophélie Vitalbo'],
+  ['reunion','Réunion','Laetitia Roguet',1],
+  ['rhone-alpes','Rhône-Alpes','Julia Grid-Costantino'],
+  ['roussillon','Roussillon','Juliette Gauthier'],
+  ['saint-martin','Saint-Martin et Saint-Barthélemy','Naïla Parotte',1],
+  ['tahiti','Tahiti','Leia Diard',1]
+].map(function(r,i){ return {id:r[0], region:r[1], name:r[2], om:!!r[3], hue:Math.round((290 + (i*37)%100) % 360)}; });
+const BY_ID = {}; CANDIDATES.forEach(function(c){ BY_ID[c.id]=c; });
+
+const SLOTS = [
+  {label:'Miss France 2027', short:'Miss France', badge:'Miss', pts:3},
+  {label:'1re dauphine', short:'1re dauphine', badge:'1re', pts:2},
+  {label:'2e dauphine', short:'2e dauphine', badge:'2e', pts:1}
+];
+/* Clôture automatique : samedi 12 décembre 2026, 23h40 (heure de Paris, UTC+1) */
+const DEADLINE = Date.UTC(2026,11,12,22,40,0);
+/* Annonce de Miss France : samedi 12 décembre 2026 à 23h45 (heure de Paris) */
+const ANNONCE = Date.UTC(2026,11,12,22,45,0);
+const LS_DRAFT = 'pronosMF27-draft';
+const DEFAULT_PHOTOS = 'https://www.ici.fr/infos/medias-people/photos-miss-france-2027-decouvrez-les-visages-des-31-miss-regionales-en-lice-pour-la-couronne-6838543';
+function safeUrl(u){
+  if (typeof u !== 'string' || u.length > 600) return null;
+  try { const x = new URL(u.trim()); return x.protocol === 'https:' ? x.href : null; } catch(e){ return null; }
+}
+
+/* ---------- État ---------- */
+const state = {
+  picks:[null,null,null], comments:['','',''], pseudo:'', active:0,
+  dirty:false, saving:false, saved:null,
+  pronos:[], config:{locked:null, result:null, photosUrl:null}, resDraft:['','',''], photosDraft:null,
+  photoData:{}, photosV:-1, photosVer:0, pendingList:[], gallery:{}, galLoading:{}, modal:null, modalIdx:0, avatarData:{}, avatarsV:-1, avatarDraft:undefined, avatarBusy:false, uploading:{}, photosOpen:false, phOpen:null,
+  api:false, uid:null, code:'', pin:'', authMode:'login', isOwner:false, adminCode:'', readOnly:false, loginOpen:false,
+  connecting:true, noDb:false, loading:true, netNote:'',
+  tab:'prono', filter:''
+};
+
+/* ---------- Outils ---------- */
+function $(s){ return document.querySelector(s); }
+function h(tag, props){
+  const e = document.createElement(tag);
+  if (props) Object.keys(props).forEach(function(k){
+    const v = props[k];
+    if (v == null || v === false) return;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.slice(0,2) === 'on') e.addEventListener(k.slice(2), v);
+    else if (k === 'style') e.style.cssText = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  });
+  for (let i = 2; i < arguments.length; i++) append(e, arguments[i]);
+  return e;
+}
+function append(e, c){
+  if (c == null || c === false) return;
+  if (Array.isArray(c)) { c.forEach(function(x){ append(e, x); }); return; }
+  e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+}
+function norm(s){ return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+function initials(name){
+  const parts = name.split(' ').filter(Boolean);
+  const a = parts[0] ? parts[0][0] : '';
+  const b = parts.length > 1 ? parts[parts.length-1][0] : '';
+  return (a + b).toUpperCase();
+}
+const DATA_URL_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
+function photoSrc(cid){
+  const d = state.photoData[cid];
+  return (typeof d === 'string' && d.length < 60000 && DATA_URL_RE.test(d)) ? d : null;
+}
+function avatar(c, size){
+  const src = photoSrc(c.id);
+  const el = h('span', {class:'av' + (size ? ' av-' + size : '') + (src ? ' has-photo' : ''), style:'--h:' + c.hue, 'aria-hidden':'true'}, initials(c.name));
+  if (src) {
+    const img = photoImg(src);
+    img.addEventListener('error', function(){ img.remove(); el.classList.remove('has-photo'); });
+    el.append(img);
+  }
+  return el;
+}
+/* Photo des joueurs (choisie avec le pseudo) */
+function playerSrc(id){
+  const d = state.avatarData[id];
+  return (typeof d === 'string' && d.length < 30000 && DATA_URL_RE.test(d)) ? d : null;
+}
+function hueOf(s){ let x = 7; s = String(s || ''); for (let i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) % 360; return x; }
+function playerAvatar(p, size){
+  const src = playerSrc(p.id);
+  const el = h('span', {class:'av' + (size ? ' av-' + size : '') + (src ? ' has-photo' : ''), style:'--h:' + hueOf(p.id), 'aria-hidden':'true'}, initials(p.pseudo || '?') || '?');
+  if (src) {
+    const img = photoImg(src);
+    img.addEventListener('error', function(){ img.remove(); el.classList.remove('has-photo'); });
+    el.append(img);
+  }
+  return el;
+}
+function myAvatarSrc(){
+  if (state.avatarDraft !== undefined) return state.avatarDraft || null;
+  return state.uid ? playerSrc(state.uid) : null;
+}
+/* Tête de cochon couronnée : or (Miss France), argent (1re dauphine), bronze (2e dauphine) */
+const CROWNS = [['#f4c64f', '#b07d12', '#ffe9a6'], ['#dfe3ea', '#7d8594', '#ffffff'], ['#d9925a', '#8a4f22', '#f3c29a']];
+function pigMedal(i){
+  const c = CROWNS[i];
+  const el = h('span', {class:'medal pig', role:'img', 'aria-label':SLOTS[i].label});
+  el.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+    '<circle cx="32" cy="34" r="29" fill="#fff" stroke="' + c[0] + '" stroke-width="3"/>' +
+    '<path d="M13 28 L15.5 14 L27 20.5 Z" fill="#ff8cc6" stroke="#b0145f" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<path d="M51 28 L48.5 14 L37 20.5 Z" fill="#ff8cc6" stroke="#b0145f" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<ellipse cx="32" cy="38" rx="20" ry="17" fill="#ffb8da" stroke="#b0145f" stroke-width="1.8"/>' +
+    '<path d="M21 20 L22.5 5 L28 11.5 L32 2.5 L36 11.5 L41.5 5 L43 20 Z" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M23.5 16 L40.5 16" stroke="' + c[2] + '" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>' +
+    '<circle cx="32" cy="3.4" r="1.9" fill="#ff4fa8"/><circle cx="22.6" cy="5.6" r="1.3" fill="#ff4fa8"/><circle cx="41.4" cy="5.6" r="1.3" fill="#ff4fa8"/>' +
+    '<circle cx="19" cy="43" r="3.4" fill="#ff5fae" opacity=".45"/><circle cx="45" cy="43" r="3.4" fill="#ff5fae" opacity=".45"/>' +
+    '<circle cx="24.5" cy="33.5" r="2.6" fill="#3b0a27"/><circle cx="39.5" cy="33.5" r="2.6" fill="#3b0a27"/>' +
+    '<circle cx="25.4" cy="32.6" r=".9" fill="#fff"/><circle cx="40.4" cy="32.6" r=".9" fill="#fff"/>' +
+    '<ellipse cx="32" cy="44" rx="9" ry="6.3" fill="#ff8cc6" stroke="#b0145f" stroke-width="1.8"/>' +
+    '<ellipse cx="28.8" cy="44" rx="1.7" ry="2.5" fill="#8e0b52"/><ellipse cx="35.2" cy="44" rx="1.7" ry="2.5" fill="#8e0b52"/></svg>';
+  return el;
+}
+function missName(c){ return 'Miss ' + c.region; }
+function plural(n, w){ return n + ' ' + w + (n > 1 ? 's' : ''); }
+function fmtDate(t){
+  if (!t) return '';
+  try { return new Intl.DateTimeFormat('fr-FR', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}).format(new Date(t)); }
+  catch(e){ return ''; }
+}
+let toastTimer = 0;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+function lsGet(k){
+  let raw = null;
+  try { raw = localStorage.getItem(k); } catch(e){}
+  if (raw == null && typeof memoCache[k] === 'string') raw = memoCache[k];
+  try { return JSON.parse(raw || 'null'); } catch(e){ return null; }
+}
+function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} memoSend({op:'set', k:k, v:JSON.stringify(v)}); }
+function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} delete memoCache[k]; memoSend({op:'del', k:k}); }
+/* Mémoire durable : sur iPhone, la mémoire de ce cadre Google est vidée à chaque fermeture.
+   La page d'accueil (github.io) garde l'identifiant, le code joueur et le code organisateur. */
+const HOME_ORIGINS = ['https://sebastiendiagamter-ship-it.github.io', 'https://sebastienmalatier.github.io'];
+const MEMO_KEYS = ['pronosMF27-id2', 'pronosMF27-code', 'pronosMF27-admin'];
+const memoCache = {};
+function inHome(){
+  try {
+    const a = location.ancestorOrigins;
+    if (a && a.length) return HOME_ORIGINS.some(function(o){ return Array.prototype.indexOf.call(a, o) !== -1; });
+  } catch(e){}
+  return null;
+}
+function memoSend(msg){
+  if (msg.op !== 'get' && MEMO_KEYS.indexOf(msg.k) === -1) return;
+  if (inHome() === false) return;
+  HOME_ORIGINS.forEach(function(o){ try { window.top.postMessage(Object.assign({pronos:1}, msg), o); } catch(e){} });
+}
+function memoRestore(done){
+  const home = inHome();
+  if (home === false) { setTimeout(done, 0); return; }
+  let fini = false;
+  function finish(){ if (fini) return; fini = true; window.removeEventListener('message', onMsg); done(); }
+  function onMsg(e){
+    if (HOME_ORIGINS.indexOf(e.origin) === -1 || !e.data || e.data.pronos !== 1 || e.data.op !== 'memo') return;
+    const d = e.data.data || {};
+    if (e.data.photos) photosCacheUse(e.data.photos);
+    MEMO_KEYS.forEach(function(k){
+      if (typeof d[k] !== 'string') return;
+      memoCache[k] = d[k];
+      try { if (!localStorage.getItem(k)) localStorage.setItem(k, d[k]); } catch(err){}
+    });
+    finish();
+  }
+  window.addEventListener('message', onMsg);
+  memoSend({op:'get'});
+  setTimeout(finish, home ? 1500 : 500);
+}
+
+function isLocked(){
+  const l = state.config.locked;
+  return l === true || (l !== false && Date.now() >= DEADLINE);
+}
+function canSeeOthers(){ return (!!state.saved && !state.saved.pending) || state.isOwner || state.readOnly || isLocked(); }
+function isPending(){ return !!(state.saved && state.saved.pending); }
+function firstEmpty(){ const i = state.picks.indexOf(null); return i === -1 ? state.active : i; }
+
+/* Nettoie un prono venu de la base (donnée partagée, non fiable) */
+function cleanDoc(ds){
+  let d; try { d = ds.data(); } catch(e){ return null; }
+  if (!d || typeof d !== 'object') return null;
+  const seen = {};
+  const picks = [0,1,2].map(function(i){
+    const v = Array.isArray(d.picks) ? d.picks[i] : null;
+    if (typeof v !== 'string' || !BY_ID[v] || seen[v]) return null;
+    seen[v] = true; return v;
+  });
+  if (!picks.some(Boolean)) return null;
+  const comments = [0,1,2].map(function(i){
+    const v = Array.isArray(d.comments) ? d.comments[i] : '';
+    return typeof v === 'string' ? v.slice(0,280) : '';
+  });
+  const pseudo = (typeof d.pseudo === 'string' && d.pseudo.trim()) ? d.pseudo.trim().slice(0,30) : 'Anonyme';
+  return {id:ds.id, pseudo:pseudo, picks:picks, comments:comments, region: (typeof d.region === 'string' && BY_ID[d.region]) ? d.region : '', confiance: (typeof d.confiance === 'number' && d.confiance >= 1 && d.confiance <= 5) ? Math.round(d.confiance) : 0, bonus: Array.isArray(d.bonus) ? [0,1,2].map(function(i){ return typeof d.bonus[i] === 'string' ? d.bonus[i] : ''; }) : ['', '', ''], updatedAt: typeof d.updatedAt === 'number' ? d.updatedAt : 0};
+}
+
+/* 3 pts Miss France, 2 pts 1re dauphine, 1 pt 2e dauphine */
+function tally(list){
+  const m = {};
+  list.forEach(function(p){
+    p.picks.forEach(function(id, i){
+      if (!id) return;
+      if (!m[id]) m[id] = {id:id, pts:0, c:[0,0,0]};
+      m[id].pts += SLOTS[i].pts; m[id].c[i]++;
+    });
+  });
+  return Object.keys(m).map(function(k){ return m[k]; }).sort(function(a,b){
+    return b.pts - a.pts || b.c[0] - a.c[0] || b.c[1] - a.c[1] || BY_ID[a.id].name.localeCompare(BY_ID[b.id].name, 'fr');
+  });
+}
+/* Score d'un parieur : 5 pts bonne place, 2 pts dans le podium mais mal placée */
+function scoreOf(p, result){
+  let s = 0; const detail = [0,0,0];
+  p.picks.forEach(function(id, i){
+    if (!id || !result) return;
+    if (result[i] === id) detail[i] = 5;
+    else if (result.indexOf(id) !== -1) detail[i] = 2;
+    s += detail[i];
+  });
+  const bp = result ? bonusPts(p) : 0;
+  return {total:s + bp, detail:detail, bonus:bp};
+}
+
+/* ---------- Brouillon local ---------- */
+function saveDraft(){ lsSet(LS_DRAFT, {picks:state.picks, comments:state.comments, pseudo:state.pseudo}); }
+function loadDraft(){
+  const d = lsGet(LS_DRAFT);
+  if (!d || typeof d !== 'object') return;
+  if (Array.isArray(d.picks)) state.picks = [0,1,2].map(function(i){ return (typeof d.picks[i] === 'string' && BY_ID[d.picks[i]]) ? d.picks[i] : null; });
+  if (Array.isArray(d.comments)) state.comments = [0,1,2].map(function(i){ return typeof d.comments[i] === 'string' ? d.comments[i].slice(0,280) : ''; });
+  if (typeof d.pseudo === 'string') state.pseudo = d.pseudo.slice(0,30);
+  state.dirty = state.picks.some(Boolean);
+  state.active = firstEmpty();
+}
+function markDirty(){ state.dirty = true; saveDraft(); renderSaveBar(); }
+
+/* ---------- Choix ---------- */
+function pick(id){
+  if (isLocked() || state.readOnly) return;
+  const cur = state.picks.indexOf(id);
+  if (cur !== -1) {
+    state.picks[cur] = null; state.comments[cur] = ''; state.active = cur; hesite();
+  } else {
+    const slot = state.active;
+    if (state.picks[slot] && state.picks[slot] !== id) { state.comments[slot] = ''; hesite(); }
+    state.picks[slot] = id;
+    const nxt = state.picks.indexOf(null);
+    if (nxt !== -1) state.active = nxt;
+    markDirty(); renderPodium(true); renderGrid();
+    /* Remonte vers la place suivante, ou vers le podium complet pour commenter */
+    goTo(nxt !== -1 ? $('#podium').children[nxt] : $('#podium'));
+    return;
+  }
+  markDirty(); renderPodium(true); renderGrid();
+}
+function goTo(el){
+  if (!el) return;
+  requestAnimationFrame(function(){
+    try { el.scrollIntoView({behavior:'smooth', block:'start'}); } catch (e) { el.scrollIntoView(true); }
+  });
+}
+
+/* ---------- Rendu : podium ---------- */
+let podiumSig = '';
+function renderPodium(force){
+  const ro = isLocked() || state.readOnly;
+  const sig = state.picks.join('|') + '#' + state.active + '#' + ro + '#' + state.photosVer + '#' + JSON.stringify([state.config.top15, state.config.top5, state.config.result]);
+  if (!force && sig === podiumSig) return;
+  podiumSig = sig;
+  const box = $('#podium'); box.replaceChildren();
+  SLOTS.forEach(function(s, i){
+    const c = BY_ID[state.picks[i]];
+    const active = state.active === i && !ro;
+    let sub;
+    if (c) sub = c.name + ' · Miss ' + c.region + (pickOut(c.id) ? ' · 😭 éliminée' : '');
+    else if (ro) sub = 'Pas de choix';
+    else sub = active ? 'Touche une candidate ci-dessous' : 'Touche pour choisir';
+    const slot = h('div', {class:'slot' + (active ? ' is-active' : '') + (c ? ' is-filled' : '') + (c && pickOut(c.id) ? ' is-out' : '')},
+      h('button', {class:'slot-head', type:'button', disabled: ro ? true : null, 'aria-pressed': String(active),
+        onclick:function(){ state.active = i; renderPodium(true); renderGrid(); goTo($('#list-head')); }},
+        pigMedal(i),
+        h('span', {class:'slot-label'}, h('span', {class:'slot-title', text:s.label}), h('span', {class:'slot-sub', text:sub})),
+        c ? avatar(c, 'sm') : null
+      ),
+      (c && !ro) ? h('button', {class:'slot-x', type:'button', 'aria-label':'Retirer ' + c.name,
+        onclick:function(){ state.picks[i] = null; state.comments[i] = ''; hesite(); state.active = i; markDirty(); renderPodium(true); renderGrid(); }}, '×') : null
+    );
+    if (c && !ro) {
+      const ta = h('textarea', {class:'comment', id:'comment-' + i, rows:'2', maxlength:'280',
+        placeholder:'Ton commentaire : pourquoi elle ?', 'aria-label':'Commentaire pour ' + c.name});
+      ta.value = state.comments[i] || '';
+      ta.addEventListener('input', function(){ state.comments[i] = ta.value; markDirty(); });
+      slot.append(ta);
+    } else if (c && state.comments[i]) {
+      slot.append(h('p', {class:'comment-ro', text:'« ' + state.comments[i] + ' »'}));
+    }
+    box.append(slot);
+  });
+  if (state.picks.every(Boolean)) box.append(h('button', {class:'btn gold share-btn', type:'button', onclick:openShare}, '📸 Partager mon podium'));
+}
+
+/* ---------- Cochon-o-mètre de confiance ---------- */
+const CONF = [null,
+  {e:'🎲', t:'Au pif total'},
+  {e:'🤔', t:'Petit pressentiment'},
+  {e:'😏', t:'Plutôt sûr de moi'},
+  {e:'💪', t:'Sûr à 100 %'},
+  {e:'💰', t:'Je mets mon salaire dessus'}];
+
+/* ---------- Questions bonus (+1 pt par bonne réponse) ---------- */
+const BONUS = [
+  {q:'La gagnante va-t-elle pleurer au couronnement ?', o:[['oui', 'Oui, les chutes du Niagara'], ['non', 'Non, elle reste digne']]},
+  {q:'Couleur de sa robe au moment du couronnement ?', o:[['blanc', 'Blanc ou argent'], ['dore', 'Doré'], ['rouge', 'Rouge'], ['rose', 'Rose'], ['bleu', 'Bleu'], ['noir', 'Noir'], ['autre', 'Autre couleur']]},
+  {q:'Combien de candidates vont trébucher pendant la soirée ?', o:[['0', 'Aucune'], ['1', 'Une'], ['2', 'Deux'], ['3', 'Trois ou plus']]}
+];
+function bonusLabel(i, v){ const o = BONUS[i].o.filter(function(x){ return x[0] === v; })[0]; return o ? o[1] : ''; }
+function bonusPts(p){
+  const a = state.config && state.config.bonus; if (!a) return 0;
+  let n = 0; for (let i = 0; i < 3; i++) if (a[i] && p.bonus && p.bonus[i] === a[i]) n++;
+  return n;
+}
+
+/* ---------- Mur des éliminés (top 15 / top 5 saisis par l'organisateur) ---------- */
+/* Une Miss est éliminée si elle n'est pas dans le top 15 (puis le top 5) publié par l'organisateur */
+function pickOut(id){
+  const c = state.config || {};
+  if (!id || c.result) return '';
+  if (c.top15 && c.top15.length === 15 && c.top15.indexOf(id) === -1) return 'top15';
+  if (c.top5 && c.top5.length === 5 && c.top5.indexOf(id) === -1) return 'top5';
+  return '';
+}
+function outPicks(p){
+  return ((p && p.picks) || []).map(function(id, i){ return {i:i, id:id, out:pickOut(id)}; }).filter(function(x){ return x.id && x.out; });
+}
+/* Prono « mort » : sa Miss France est éliminée */
+function eliminated(p){ return pickOut(p && p.picks && p.picks[0]); }
+function elimText(p){
+  const outs = outPicks(p);
+  if (!outs.length) return '';
+  return outs.map(function(x){
+    return missName(BY_ID[x.id]) + ' (' + SLOTS[x.i].short + ')';
+  }).join(', ') + (outs.length > 1 ? ' sont éliminées' : ' est éliminée') + (outs.every(function(x){ return x.out === 'top15'; }) ? ' : hors du top 15.' : (outs.every(function(x){ return x.out === 'top5'; }) ? ' : hors du top 5.' : '.'));
+}
+function elimSection(v){
+  const c = state.config || {};
+  if (c.result || !(c.top15 && c.top15.length === 15)) return;
+  const list = (state.pronos || []).filter(function(p){ return outPicks(p).length; })
+    .sort(function(a, b){ return (eliminated(b) ? 1 : 0) - (eliminated(a) ? 1 : 0) || outPicks(b).length - outPicks(a).length; });
+  v.append(h('div', null,
+    h('div', {class:'eyebrow', text:'Le mur des éliminés'}),
+    h('h3', {text: list.length ? 'Paix à leurs pronos 🕯️' : 'Toutes les Miss de vos podiums sont encore en course !'})));
+  if (list.length) v.append(h('div', {class:'fun-list'}, list.map(function(p){
+    return h('div', {class:'fun-row'},
+      h('div', {class:'who'}, playerAvatar(p, 'sm'), h('span', {text:p.pseudo}), h('span', {class:'cry-sm', text: eliminated(p) ? '😭🐷' : '😬'})),
+      h('p', {class:'muted elim-txt', text: elimText(p)}));
+  })));
+}
+
+/* ---------- Bloc sous le podium : élimination, confiance, bonus ---------- */
+let extrasSig = '';
+function renderExtras(){
+  const box = $('#extras'); if (!box) return;
+  const ro = isLocked() || !!state.readOnly;
+  const me = state.saved;
+  const el = me ? eliminated(me) : '';
+  const outs = me ? outPicks(me) : [];
+  const sig = [state.confiance || 0, (state.bonus || []).join('|'), ro, JSON.stringify(state.config.bonus || null), el, JSON.stringify(outs)].join('#');
+  if (sig === extrasSig) return;
+  extrasSig = sig;
+  box.replaceChildren();
+  if (outs.length) box.append(h('div', {class:'xbox elim-me'}, h('div', {class:'cry', text: el ? '😭' : '😬'}),
+    h('p', null, h('b', {text: el ? 'Paix à ton prono. ' : 'Aïe ! '}), elimText(me))));
+  const v = state.confiance || 0;
+  const lab = h('p', {class:'conf-lab', text: v ? CONF[v].e + ' ' + CONF[v].t : 'Fais glisser le curseur'});
+  const rg = h('input', {type:'range', min:'1', max:'5', step:'1', class:'conf-range', 'aria-label':'Ton niveau de confiance', disabled: ro ? true : null});
+  rg.value = String(v || 3);
+  rg.addEventListener('input', function(){ const n = Number(rg.value); lab.textContent = CONF[n].e + ' ' + CONF[n].t; });
+  rg.addEventListener('change', function(){ state.confiance = Number(rg.value); markDirty(); });
+  box.append(h('div', {class:'xbox'},
+    h('h3', {class:'xtitle', text:'🐷 Le cochon-o-mètre'}),
+    h('p', {class:'muted', text:'À quel point tu es sûr de ton podium ? Tes amis le verront.'}),
+    rg, lab));
+  const res = state.config.bonus;
+  const qs = h('div', {class:'xbox'},
+    h('h3', {class:'xtitle', text:'🎁 Questions bonus'}),
+    h('p', {class:'muted', text:'+1 point par bonne réponse, ajouté au classement.'}));
+  BONUS.forEach(function(b, i){
+    const sel = h('select', {class:'input', id:'bonus-' + i, disabled: ro ? true : null},
+      h('option', {value:''}, 'Ta réponse…'), b.o.map(function(o){ return h('option', {value:o[0]}, o[1]); }));
+    sel.value = (state.bonus && state.bonus[i]) || '';
+    sel.addEventListener('change', function(){
+      const a = (state.bonus || ['', '', '']).slice(); a[i] = sel.value; state.bonus = a; markDirty();
+    });
+    const good = res && res[i] && state.bonus && state.bonus[i] === res[i];
+    qs.append.apply(qs, [h('label', {class:'field', for:'bonus-' + i}, h('span', {text:b.q}), sel),
+      (res && res[i]) ? h('p', {class:'bonus-ans' + (good ? ' ok' : ''), text:'Réponse : ' + bonusLabel(i, res[i]) + (good ? ' · +1 pt 🎉' : '')}) : null].filter(Boolean));
+  });
+  // Les questions bonus ont leur propre onglet « Bonus »
+  const bb = $('#bonus-box'); if (bb) bb.replaceChildren(qs); else box.append(qs);
+  if (me) box.append(h('button', {class:'btn gold dip-btn', type:'button', onclick:function(ev){ openShare(ev, makeRecapImage, '🎬 Mon récap de la soirée', 'ma-soiree-miss-france-2027.png', 'Ma soirée Miss France 2027 🐷'); }}, '🎬 Mon récap de la soirée'));
+}
+
+/* ---------- Réactions sur les pronos des amis ---------- */
+const REACTS = [['cochon', '🐷'], ['rire', '😂'], ['yeux', '🙄'], ['feu', '🔥']];
+function pseudoOf(id){ const q = (state.pronos || []).filter(function(x){ return x.id === id; })[0]; return q ? q.pseudo : 'Quelqu’un'; }
+function reactRow(p){
+  const mine = p.id === state.uid;
+  const r = (state.reactions && state.reactions[p.id]) || {};
+  const row = h('div', {class:'reacts'}, REACTS.map(function(x){
+    const who = r[x[0]] || []; const on = who.indexOf(state.uid) !== -1;
+    return h('button', {class:'react' + (on ? ' on' : ''), type:'button', disabled: (mine || !state.uid) ? true : null,
+      'aria-label':x[1] + ' : ' + who.length, onclick:function(){ reagir(p.id, x[0]); }}, x[1] + (who.length ? ' ' + who.length : ''));
+  }));
+  const names = [];
+  REACTS.forEach(function(x){ (r[x[0]] || []).forEach(function(id){ names.push(pseudoOf(id) + ' ' + x[1]); }); });
+  return h('div', {class:'react-box'}, row,
+    names.length ? h('p', {class:'react-who', text:(mine ? 'Réactions à ton prono : ' : '') + names.join(', ')}) : null);
+}
+function reagir(cible, emoji){
+  if (!state.api || !state.uid || cible === state.uid) return;
+  if (!state.reactions) state.reactions = {};
+  const r = state.reactions[cible] = state.reactions[cible] || {};
+  const l = r[emoji] = r[emoji] || [];
+  const i = l.indexOf(state.uid);
+  if (i === -1) l.push(state.uid); else l.splice(i, 1);
+  renderFriends();
+  api('reagirPronos', authOpts(), cible, emoji).then(function(map){
+    if (map && typeof map === 'object') { state.reactions = map; renderFriends(); }
+  }, function(){ toast('Réaction non enregistrée, réessaie.'); });
+}
+function cardExtras(p){
+  const chips = [];
+  if (p.confiance && CONF[p.confiance]) {
+    const r = state.config.result;
+    const lost = r && p.confiance >= 4 && p.picks[0] && r[0] !== p.picks[0];
+    chips.push(h('span', {class:'chip-conf' + (lost ? ' lost' : ''), text: CONF[p.confiance].e + ' ' + CONF[p.confiance].t + (lost ? '… et perdu 💸' : '')}));
+  }
+  const nOut = outPicks(p).length;
+  if (eliminated(p)) chips.push(h('span', {class:'chip-elim', text:'😭 Sa Miss France est éliminée'}));
+  else if (nOut) chips.push(h('span', {class:'chip-elim', text:'😬 ' + nOut + (nOut > 1 ? ' Miss éliminées' : ' Miss éliminée')}));
+  const bq = (p.bonus && p.bonus.some(Boolean))
+    ? h('p', {class:'card-bonus', text:'🎁 ' + p.bonus.map(function(v, i){ return v ? bonusLabel(i, v) : '—'; }).join(' · ')}) : null;
+  return h('div', {class:'card-x'}, chips.length ? h('div', {class:'chips'}, chips) : null, bq, reactRow(p));
+}
+
+/* ---------- Espace organisateur : top 15, top 5, réponses bonus ---------- */
+function ownerExtras(){
+  const c = state.config;
+  const box = h('div', {class:'owner-x'});
+  ['top15', 'top5'].forEach(function(key){
+    const max = key === 'top15' ? 15 : 5;
+    const dk = key + 'Draft';
+    // Le brouillon suit la config publiée tant que l'organisateur n'y a pas touché
+    if (!state[dk] || (!state[dk + 'Edit'] && c[key] && c[key].length)) state[dk] = (c[key] || []).slice();
+    const d = state[dk];
+    const count = h('span', {class:'muted', text: d.length + ' / ' + max + ' sélectionnées'});
+    const grid = h('div', {class:'top-grid'}, CANDIDATES.map(function(cd){
+      const b = h('button', {type:'button', class:'top-pick' + (d.indexOf(cd.id) !== -1 ? ' on' : '')}, cd.region);
+      b.addEventListener('click', function(){
+        const i = d.indexOf(cd.id);
+        state[dk + 'Edit'] = true;
+        if (i !== -1) d.splice(i, 1);
+        else { if (d.length >= max) { toast('Déjà ' + max + ' Miss sélectionnées.'); return; } d.push(cd.id); }
+        b.classList.toggle('on', d.indexOf(cd.id) !== -1);
+        count.textContent = d.length + ' / ' + max + ' sélectionnées';
+      });
+      return b;
+    }));
+    box.append(h('div', null,
+      h('h4', {text: key === 'top15' ? 'Le top 15 (mur des éliminés)' : 'Le top 5'}), count, grid,
+      h('div', {class:'row'},
+        h('button', {class:'btn gold', type:'button', onclick:function(){
+          if (d.length !== max) { toast('Choisis exactement ' + max + ' Miss.'); return; }
+          const patch = {}; patch[key] = d.slice(); writeConfig(patch);
+        }}, key === 'top15' ? 'Publier le top 15' : 'Publier le top 5'),
+        c[key] ? h('button', {class:'btn ghost', type:'button', onclick:function(){
+          state[dk] = []; const patch = {}; patch[key] = null; writeConfig(patch);
+        }}, 'Effacer') : null)));
+  });
+  if (!state.bonusDraft || (!state.bonusEdit && c.bonus)) state.bonusDraft = (c.bonus || ['', '', '']).slice();
+  const bd = state.bonusDraft;
+  const bx = h('div', null, h('h4', {text:'Réponses aux questions bonus'}));
+  BONUS.forEach(function(b, i){
+    const sel = h('select', {class:'input'}, h('option', {value:''}, 'Pas encore'), b.o.map(function(o){ return h('option', {value:o[0]}, o[1]); }));
+    sel.value = bd[i] || '';
+    sel.addEventListener('change', function(){ state.bonusEdit = true; bd[i] = sel.value; });
+    bx.append(h('label', {class:'field'}, h('span', {text:b.q}), sel));
+  });
+  bx.append(h('button', {class:'btn gold', type:'button', onclick:function(){ writeConfig({bonus: bd.slice()}); }}, 'Publier les réponses bonus'));
+  box.append(bx);
+  ownerExtras2(box);
+  return box;
+}
+
+/* ---------- Diplôme du Cochon d'or ---------- */
+function makeDiplomaImage(){
+  const W = 1080, H = 1350;
+  const DISP = 'Fredoka, "Arial Rounded MT Bold", "Trebuchet MS", sans-serif';
+  const BODY = 'Manrope, -apple-system, "Segoe UI", system-ui, sans-serif';
+  const r = state.config.result;
+  const sc = (state.pronos || []).map(function(p){ return {p:p, s:scoreOf(p, r)}; }).sort(function(a, b){ return b.s.total - a.s.total; });
+  const best = sc.length ? sc[0].s.total : 0;
+  const win = sc.filter(function(x){ return x.s.total === best; });
+  const shown = win.slice(0, 3);
+  const others = Math.max(0, sc.length - win.length);
+  const fonts = document.fonts && document.fonts.load ? Promise.all([
+    document.fonts.load('700 100px Fredoka'), document.fonts.load('700 30px Manrope'), document.fonts.load('600 26px Manrope')
+  ]).catch(function(){}) : Promise.resolve();
+  return Promise.all([fonts, Promise.all(shown.map(function(x){ return loadImg(playerSrc(x.p.id)); })), loadImg(pigSvgSrc(0))]).then(function(res){
+    const av = res[1], pig = res[2];
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#fff8fc'); g.addColorStop(1, '#ffdcee');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#d4a017'; ctx.lineWidth = 14; rrPath(ctx, 30, 30, W - 60, H - 60, 36); ctx.stroke();
+    ctx.strokeStyle = '#f4c64f'; ctx.lineWidth = 4; rrPath(ctx, 56, 56, W - 112, H - 112, 26); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#e0218a'; ctx.font = '700 40px ' + DISP;
+    ctx.fillText('Pronos Miss France 2027', W / 2, 130);
+    if (pig) ctx.drawImage(pig, W / 2 - 105, 160, 210, 210);
+    ctx.fillStyle = '#8e0b52'; ctx.font = '800 30px ' + BODY;
+    ctx.fillText('DIPLÔME DU', W / 2, 425);
+    const gg = ctx.createLinearGradient(0, 440, 0, 540);
+    gg.addColorStop(0, '#f9dc74'); gg.addColorStop(1, '#b8860b');
+    ctx.font = '700 104px ' + DISP; ctx.lineJoin = 'round';
+    ctx.lineWidth = 10; ctx.strokeStyle = '#6e4a00'; ctx.strokeText('Cochon d’or', W / 2, 525);
+    ctx.fillStyle = gg; ctx.fillText('Cochon d’or', W / 2, 525);
+    ctx.fillStyle = '#8e0b52'; ctx.font = '600 30px ' + BODY;
+    ctx.fillText(win.length > 1 ? 'décerné ex æquo à' : 'décerné à', W / 2, 585);
+    const n = Math.max(1, shown.length), R = n === 1 ? 120 : (n === 2 ? 100 : 82), gap = 2 * R + 70;
+    const x0 = W / 2 - (n - 1) * gap / 2, cy = 625 + R;
+    shown.forEach(function(x, i){
+      const cx = x0 + i * gap, img = av[i];
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+      if (img) {
+        const s = Math.max(2 * R / img.width, 2 * R / img.height);
+        ctx.drawImage(img, cx - img.width * s / 2, cy - img.height * s / 2, img.width * s, img.height * s);
+      } else {
+        ctx.fillStyle = '#ffd6ea'; ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+        ctx.fillStyle = '#c8106f'; ctx.font = '700 ' + Math.round(R) + 'px ' + DISP; ctx.textBaseline = 'middle';
+        ctx.fillText((x.p.pseudo.charAt(0) || '?').toUpperCase(), cx, cy + 4); ctx.textBaseline = 'alphabetic';
+      }
+      ctx.restore();
+      ctx.lineWidth = 9; ctx.strokeStyle = '#d4a017'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#5a1838';
+      fitFont(ctx, x.p.pseudo, gap - 20, n === 1 ? 56 : 40, '700', DISP);
+      ctx.fillText(x.p.pseudo, cx, cy + R + 62);
+    });
+    let y = cy + R + 62;
+    if (win.length > shown.length) {
+      ctx.fillStyle = '#5a1838'; ctx.font = '600 26px ' + BODY;
+      y += 40; ctx.fillText('et ' + (win.length - shown.length) + ' autre(s) ex æquo', W / 2, y);
+    }
+    ctx.fillStyle = '#e0218a'; ctx.font = '700 56px ' + DISP;
+    y += 80; ctx.fillText('avec ' + plural(best, 'point'), W / 2, y);
+    ctx.fillStyle = '#5a1838'; ctx.font = '600 30px ' + BODY;
+    if (others) { y += 50; ctx.fillText('devant ' + others + (others > 1 ? ' autres pronostiqueurs' : ' autre pronostiqueur'), W / 2, y); }
+    if (r && BY_ID[r[0]]) { y += 46; ctx.fillText('Miss France 2027 : ' + missName(BY_ID[r[0]]), W / 2, y); }
+    ctx.fillStyle = '#8e0b52'; ctx.font = 'italic 600 26px ' + BODY;
+    ctx.fillText('Signé : le cochon 🐷, jury suprême', W / 2, H - 175);
+    ctx.fillStyle = '#e0218a'; rrPath(ctx, 170, H - 150, W - 340, 62, 31); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '700 28px ' + BODY;
+    ctx.fillText('Les pronos : ' + SHARE_LINK, W / 2, H - 109);
+    return new Promise(function(done){
+      const url = cv.toDataURL('image/png');
+      if (cv.toBlob) cv.toBlob(function(b){ done({url:url, blob:b}); }, 'image/png');
+      else done({url:url, blob:null});
+    });
+  });
+}
+
+/* ---------- Badges rigolos ---------- */
+const BADGES = {
+  mouton: {e:'🐑', t:'Le mouton', d:'même Miss France que la majorité. Bêêê.'},
+  original: {e:'🦄', t:'L’original', d:'a misé sur une Miss que personne d’autre n’a choisie.'},
+  chauvin: {e:'🍷', t:'Le chauvin', d:'a mis la Miss de sa propre région en Miss France. Évidemment.'},
+  retard: {e:'🐢', t:'Le retardataire', d:'le dernier à avoir touché à son prono.'}
+};
+function computeBadges(list){
+  const out = {}; list = list || [];
+  list.forEach(function(p){ out[p.id] = []; });
+  if (!list.length) return out;
+  const cnt = {};
+  list.forEach(function(p){ if (p.picks[0]) cnt[p.picks[0]] = (cnt[p.picks[0]] || 0) + 1; });
+  const ranked = Object.keys(cnt).sort(function(a, b){ return cnt[b] - cnt[a]; });
+  const top = ranked[0], topN = top ? cnt[top] : 0;
+  const tie = ranked.length > 1 && cnt[ranked[1]] === topN;
+  const all = {};
+  list.forEach(function(p){ p.picks.forEach(function(id){ if (id) all[id] = (all[id] || 0) + 1; }); });
+  let last = null;
+  if (list.length >= 2) list.forEach(function(p){ if (!last || (p.updatedAt || 0) > (last.updatedAt || 0)) last = p; });
+  list.forEach(function(p){
+    const b = out[p.id];
+    if (list.length >= 3 && top && !tie && topN >= 2 && p.picks[0] === top) b.push('mouton');
+    if (list.length >= 2 && p.picks.some(function(id){ return id && all[id] === 1; })) b.push('original');
+    if (p.region && p.picks[0] === p.region) b.push('chauvin');
+    if (last && last.id === p.id) b.push('retard');
+  });
+  return out;
+}
+function badgeChips(keys){
+  if (!keys || !keys.length) return null;
+  return h('div', {class:'fun-badges'}, keys.map(function(k){
+    const b = BADGES[k];
+    return h('button', {class:'fun-badge', type:'button', onclick:function(){ bulle(b.e + ' ' + b.t + ' : ' + b.d); }}, b.e + ' ' + b.t);
+  }));
+}
+function funBadges(p){ return badgeChips(computeBadges(state.pronos)[p.id]); }
+function badgesSection(v){
+  const list = state.pronos || [];
+  if (list.length < 2) return;
+  const all = computeBadges(list);
+  const rows = list.filter(function(p){ return all[p.id] && all[p.id].length; });
+  if (!rows.length) return;
+  v.append(h('div', null,
+    h('div', {class:'eyebrow', text:'Les badges'}),
+    h('h3', {text:'Le palmarès des cochons'})));
+  v.append(h('div', {class:'fun-list'}, rows.map(function(p){
+    return h('div', {class:'fun-row'}, h('div', {class:'who'}, playerAvatar(p, 'sm'), h('span', {text:p.pseudo})), badgeChips(all[p.id]));
+  })));
+}
+
+/* ---------- Compteur d'hésitation ---------- */
+const LS_HESITE = 'pronosMF27-hesite';
+const HESITE_MSG = {
+  3: '3 changements d’avis… Le cochon commence à avoir le tournis. 🐷💫',
+  5: '5 changements d’avis. Même le jury est moins indécis.',
+  8: '8 changements ! On appelle Jean-Pierre Foucault pour t’aider ?',
+  12: '12 fois… À ce rythme, l’élection sera finie avant ton prono.',
+  20: '20 changements d’avis. Le cochon a démissionné. 🐷🚪'
+};
+function hesite(){
+  const n = (Number(lsGet(LS_HESITE)) || 0) + 1;
+  lsSet(LS_HESITE, n);
+  const msg = HESITE_MSG[n] || (n > 20 && n % 10 === 0 ? n + ' changements d’avis… On ne compte plus. Enfin si, on compte.' : '');
+  if (msg) setTimeout(function(){ bulle(msg); }, 350);
+}
+
+/* ---------- Fête à l'enregistrement du prono ---------- */
+const FETE_MSG = [
+  'Prono enregistré. Jean-Pierre Foucault a été prévenu.',
+  'C’est dans la boîte ! Le cochon valide. 🐷',
+  'Enregistré ! Plus qu’à attendre le 12 décembre en mangeant des chips.',
+  'Prono validé. Si tu gagnes, tu paies l’apéro. Ce sont les règles.',
+  'Enregistré ! Sylvie Tellier aurait voté pareil. Ou pas.',
+  'Bravo ! Ton prono est rangé dans le coffre-fort du cochon.'
+];
+function fete(pending){
+  const msg = pending
+    ? 'Prono envoyé ! Le cochon le garde au chaud en attendant la validation de l’organisateur.'
+    : FETE_MSG[Math.floor(Math.random() * FETE_MSG.length)];
+  const old = document.getElementById('fete'); if (old) old.remove();
+  const pig = h('div', {class:'fete-pig', 'aria-hidden':'true'});
+  pig.innerHTML = pigMedal(0).innerHTML;
+  const box = h('div', {class:'fete', id:'fete', role:'status'}, pig, h('p', {class:'fete-txt', text:msg}));
+  box.addEventListener('click', function(){ box.remove(); });
+  document.body.appendChild(box);
+  setTimeout(function(){ box.classList.add('out'); setTimeout(function(){ box.remove(); }, 400); }, 4000);
+  confettis();
+}
+function confettis(){
+  try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch(e){}
+  const cv = document.createElement('canvas'); cv.className = 'confettis';
+  const W = cv.width = window.innerWidth, H = cv.height = window.innerHeight;
+  document.body.appendChild(cv);
+  const ctx = cv.getContext('2d');
+  const cols = ['#e0218a', '#ff8cc6', '#f4c64f', '#ffffff', '#b0145f', '#ffd6ea'];
+  const P = [];
+  for (let i = 0; i < 140; i++) P.push({x:Math.random() * W, y:-20 - Math.random() * H * 0.6, vx:(Math.random() - 0.5) * 2.4, vy:2 + Math.random() * 3.5,
+    r:Math.random() * Math.PI, vr:(Math.random() - 0.5) * 0.3, w:6 + Math.random() * 6, hh:8 + Math.random() * 8, c:cols[i % cols.length]});
+  const t0 = performance.now();
+  function frame(t){
+    const el = t - t0;
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalAlpha = el > 3200 ? Math.max(0, 1 - (el - 3200) / 800) : 1;
+    P.forEach(function(p){
+      p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.hh / 2, p.w, p.hh); ctx.restore();
+    });
+    if (el < 4000) requestAnimationFrame(frame); else cv.remove();
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Soirée de l'élection : direct, onglet auto, espace organisateur ---------- */
+function saisieEnCours(){
+  const a = document.activeElement;
+  return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || !!document.getElementById('share-ov');
+}
+let ongletChoisi = false;
+function ongletAuto(){
+  if (ongletChoisi) return;
+  ongletChoisi = true;
+  if (!state.uid) return;
+  if (state.config.result) setTab('friends');
+  else if (state.saved && !isPending()) setTab('trend');
+}
+function soireeEnCours(){ const n = Date.now(); return n > Date.UTC(2026, 11, 12, 17, 0, 0) && n < Date.UTC(2026, 11, 13, 2, 0, 0); }
+function liveBanner(v){
+  const c = state.config || {}, now = Date.now(), list = state.pronos || [];
+  const items = [];
+  if (c.result && BY_ID[c.result[0]]) items.push('👑 Miss France 2027 : ' + missName(BY_ID[c.result[0]]));
+  else if (isLocked()) items.push('🔒 Pronos clos, place au verdict !');
+  else {
+    const mn = Math.max(0, Math.round((DEADLINE - now) / 60000));
+    items.push('⏳ Clôture des pronos ' + (mn >= 1440 ? 'le 12 déc. à 23 h 40' : 'dans ' + (mn >= 60 ? Math.floor(mn / 60) + ' h ' + String(mn % 60).padStart(2, '0') : mn + ' min')));
+  }
+  items.push('🗳️ ' + list.length + (list.length > 1 ? ' joueurs ont voté' : ' joueur a voté'));
+  const open = (c.tribunal || []).filter(function(m){ return m.open; })[0];
+  if (open) items.push('⚖️ Au Tribunal en ce moment : ' + open.t);
+  if (!c.result && ((c.top5 && c.top5.length === 5) || (c.top15 && c.top15.length === 15))) {
+    const morts = list.filter(function(p){ return eliminated(p); }).length;
+    items.push('✂️ ' + (c.top5 && c.top5.length === 5 ? 'Top 5' : 'Top 15') + ' annoncé · ' + morts + (morts > 1 ? ' joueurs ont perdu leur Miss France' : ' joueur a perdu sa Miss France'));
+  }
+  v.append(h('div', {class:'live'},
+    h('div', {class:'live-h'}, h('span', {class:'live-dot'}), h('b', {text: soireeEnCours() ? 'En direct' : 'Le point'})),
+    h('ul', null, items.map(function(t){ return h('li', {text:t}); }))));
+}
+/* Espace organisateur rangé dans l'ordre de l'émission */
+function ordreSoiree(p){
+  const kids = Array.prototype.slice.call(p.children);
+  const head = kids[0];
+  const lockRow = kids.filter(function(k){ return k.classList && k.classList.contains('row') && /Clore|Rouvrir/.test(k.textContent); })[0];
+  const grid = p.querySelector('.res-grid');
+  const resRow = grid ? grid.nextElementSibling : null;
+  const x = p.querySelector('.owner-x');
+  const xb = x ? Array.prototype.slice.call(x.children) : [];
+  const top15 = xb[0], top5 = xb[1], bonus = xb[2], liens = xb[3], trib = xb[4], suivi = xb[5];
+  const rest = x ? kids.slice(kids.indexOf(x) + 1) : [];
+  [trib, top15, top5].forEach(function(el){ const t = el && el.querySelector('h4'); if (t) t.hidden = true; });
+  const etape = function(n, t, sub){ return h('div', {class:'step-h'}, h('span', {class:'step-n', text:String(n)}), h('div', null, h('h4', {text:t}), sub ? h('p', {class:'muted', text:sub}) : null)); };
+  const live = h('div', {class:'owner-live'},
+    etape(1, 'Défilés : le Tribunal des robes', 'Ajoute chaque défilé quand il passe, ferme-le à la fin.'), trib,
+    etape(2, 'Annonce du top 15'), top15,
+    etape(3, 'Annonce du top 5'), top5,
+    etape(4, 'Clôture des pronos', 'Automatique à 23 h 40, ou à la main.'), lockRow,
+    etape(5, 'Résultat final'), grid, resRow, bonus);
+  const more = h('details', {class:'owner-more'}, h('summary', {text:'⚙️ Préparation et réglages'}));
+  more.open = !!state.ownerMoreOpen;
+  more.addEventListener('toggle', function(){ state.ownerMoreOpen = more.open; });
+  [liens, suivi].concat(rest).forEach(function(el){ if (el) more.append(el); });
+  p.replaceChildren(head, live, more);
+  return p;
+}
+
+/* ---------- Liens utiles (gérés par l'organisateur) ---------- */
+function linksSection(v){
+  const l = state.config.links; if (!l || !l.length) return;
+  v.append(h('div', null,
+    h('div', {class:'eyebrow', text:'Liens utiles'}),
+    h('h3', {text:'Pour ne rien rater 🔗'})));
+  v.append(h('div', {class:'links'}, l.map(function(x){
+    return h('a', {class:'link-row', href:x.u, target:'_blank', rel:'noopener'}, h('span', {text:x.t}), h('span', {class:'link-go', text:'↗'}));
+  })));
+}
+
+/* ---------- Tribunal des robes : notes anonymes de 1 à 5 cochons ---------- */
+const VERDICTS = [[4.5, 'Standing ovation du cochon 👏'], [3.5, 'Validé par le jury porcin ✅'], [2.5, 'Mouais… le cochon hésite 🤔'], [1.5, 'Le cochon a détourné les yeux 🙈'], [0, 'Rideau ! 🚫']];
+function verdictOf(avg){ for (let i = 0; i < VERDICTS.length; i++) if (avg >= VERDICTS[i][0]) return VERDICTS[i][1]; return ''; }
+function tribunalSection(v){
+  const ms = state.config.tribunal; if (!ms || !ms.length) return;
+  const res = state.tribunal || {};
+  const ordre = ms.filter(function(m){ return m.open; }).concat(ms.filter(function(m){ return !m.open; }).reverse());
+  const box = h('div', {class:'xbox trib'},
+    h('h3', {class:'xtitle', text:'⚖️ Le Tribunal des robes'}),
+    h('p', {class:'muted', text:'Note chaque défilé de 1 à 5 cochons. Les votes sont anonymes, le verdict tombe à la fermeture.'}));
+  ordre.forEach(function(m){
+    const r = res[m.id] || {sum:0, n:0, mine:0};
+    const avg = r.n ? r.sum / r.n : 0;
+    const row = h('div', {class:'trib-m' + (m.open ? ' open' : '')},
+      h('div', {class:'trib-t'}, h('b', {text:m.t}),
+        h('span', {class:'muted', text: m.open ? '🟢 vote ouvert' + (r.n ? ' · ' + plural(r.n, 'vote') : '') : plural(r.n, 'vote')})));
+    if (m.open) {
+      row.append(h('div', {class:'trib-notes'}, [1, 2, 3, 4, 5].map(function(k){
+        return h('button', {type:'button', class:'trib-b' + (r.mine >= k ? ' on' : ''), 'aria-label': k + (k > 1 ? ' cochons' : ' cochon'), onclick:function(){ noterTribunalUI(m.id, k); }}, '🐷');
+      })));
+      row.append(h('p', {class:'muted trib-mine', text: r.mine ? 'Ta note : ' + r.mine + '/5. Tu peux la changer tant que le vote est ouvert.' : 'Touche les cochons pour noter.'}));
+    } else if (r.n) {
+      let cochons = ''; for (let i = 0; i < Math.round(avg); i++) cochons += '🐷';
+      row.append(h('p', {class:'trib-res', text: cochons + ' ' + avg.toFixed(1).replace('.', ',') + '/5 · ' + verdictOf(avg)}));
+    } else row.append(h('p', {class:'muted', text:'Aucun vote.'}));
+    box.append(row);
+  });
+  v.append(box);
+}
+function noterTribunalUI(id, k){
+  if (!state.api || !state.uid) { toast('Connecte-toi pour voter.'); return; }
+  if (!state.tribunal) state.tribunal = {};
+  const r = state.tribunal[id] = state.tribunal[id] || {sum:0, n:0, mine:0};
+  if (r.mine) r.sum += k - r.mine; else { r.sum += k; r.n += 1; }
+  r.mine = k;
+  renderTrend();
+  api('noterTribunal', authOpts(), id, k).then(function(map){
+    if (map && typeof map === 'object') { state.tribunal = map; renderTrend(); }
+  }, function(e){
+    toast(String(e && e.message || '').indexOf('FERME') !== -1 ? 'Ce vote est fermé.' : 'Note non enregistrée, réessaie.');
+    refresh();
+  });
+}
+
+/* ---------- Espace organisateur : liens, tribunal, suivi des joueurs ---------- */
+function ownerExtras2(box){
+  const c = state.config;
+  if (!state.linksDraft || (!state.linksEdit && c.links)) state.linksDraft = (c.links || []).map(function(x){ return {t:x.t, u:x.u}; });
+  const ld = state.linksDraft;
+  const list = h('div', {class:'own-list'});
+  function drawLinks(){
+    list.replaceChildren.apply(list, ld.length ? ld.map(function(x, i){
+      return h('div', {class:'own-row'}, h('span', {text:x.t}),
+        h('button', {class:'btn ghost mini', type:'button', onclick:function(){ state.linksEdit = true; ld.splice(i, 1); drawLinks(); }}, 'Retirer'));
+    }) : [h('p', {class:'muted', text:'Aucun lien pour l’instant.'})]);
+  }
+  drawLinks();
+  const ti = h('input', {class:'input', placeholder:'Titre (ex. TF1 en direct)', maxlength:'60'});
+  const ui = h('input', {class:'input', type:'url', inputmode:'url', placeholder:'https://…', autocomplete:'off'});
+  box.append(h('div', {class:'own-block'},
+    h('h4', {text:'🔗 Liens utiles'}), list, ti, ui,
+    h('div', {class:'row'},
+      h('button', {class:'btn ghost', type:'button', onclick:function(){
+        const t = ti.value.trim(), u = ui.value.trim();
+        if (!t || !/^https:\/\/\S{4,}$/.test(u)) { toast('Mets un titre et une adresse qui commence par https://'); return; }
+        state.linksEdit = true; ld.push({t:t, u:u}); ti.value = ''; ui.value = ''; drawLinks();
+      }}, 'Ajouter'),
+      h('button', {class:'btn gold', type:'button', onclick:function(){ writeConfig({links: ld.slice()}); }}, 'Publier les liens'))));
+
+  const md = (c.tribunal || []).map(function(x){ return {id:x.id, t:x.t, open:!!x.open}; });
+  const res = state.tribunal || {};
+  const tl = h('div', {class:'own-list'}, md.length ? md.map(function(m, i){
+    const r = res[m.id] || {n:0};
+    return h('div', {class:'own-row'}, h('span', {text:(m.open ? '🟢 ' : '⚪ ') + m.t + ' (' + plural(r.n || 0, 'vote') + ')'}),
+      h('button', {class:'btn ghost mini', type:'button', onclick:function(){ md[i].open = !md[i].open; writeConfig({tribunal: md}); }}, m.open ? 'Fermer' : 'Rouvrir'),
+      h('button', {class:'btn ghost mini', type:'button', onclick:function(){ md.splice(i, 1); writeConfig({tribunal: md}); }}, 'Supprimer'));
+  }) : [h('p', {class:'muted', text:'Aucun défilé pour l’instant.'})]);
+  const mi = h('input', {class:'input', placeholder:'Nom du défilé', maxlength:'60'});
+  const presets = h('div', {class:'top-grid'}, ['Tableau d’ouverture', 'Costumes régionaux', 'Défilé en maillot', 'Robes de soirée', 'Tenue du couronnement'].map(function(t){
+    return h('button', {type:'button', class:'top-pick', onclick:function(){ mi.value = t; }}, t);
+  }));
+  box.append(h('div', {class:'own-block'},
+    h('h4', {text:'⚖️ Tribunal des robes'}),
+    h('p', {class:'muted', text:'Ajoute un défilé pendant qu’il passe à la télé : le vote s’ouvre tout de suite. Ferme-le pour afficher le verdict.'}),
+    tl, presets, mi,
+    h('button', {class:'btn gold', type:'button', onclick:function(){
+      const t = mi.value.trim(); if (!t) { toast('Donne un nom au défilé.'); return; }
+      md.push({id:'m' + Date.now().toString(36), t:t, open:true}); writeConfig({tribunal: md});
+    }}, 'Ajouter et ouvrir le vote')));
+
+  box.append(suiviJoueurs());
+}
+function suiviJoueurs(){
+  const all = (state.pronos || []).map(function(p){ return {p:p, pending:false}; })
+    .concat((state.pendingList || []).map(function(p){ return {p:p, pending:true}; }));
+  const box = h('div', {class:'own-block'}, h('h4', {text:'📋 Suivi des joueurs'}),
+    h('p', {class:'muted', text: plural(all.length, 'joueur') + (all.length > 1 ? ' inscrits' : ' inscrit')}));
+  const rows = all.map(function(x){
+    const p = x.p, manque = [];
+    if (x.pending) manque.push('inscription à valider');
+    if (!p.picks || p.picks.filter(Boolean).length < 3) manque.push('podium incomplet');
+    if (!p.region) manque.push('région');
+    if (!playerSrc(p.id)) manque.push('selfie');
+    if (!p.confiance) manque.push('cochon-o-mètre');
+    if (!p.bonus || p.bonus.filter(Boolean).length < 3) manque.push('questions bonus');
+    return {p:p, pending:x.pending, manque:manque};
+  }).sort(function(a, b){ return b.manque.length - a.manque.length; });
+  rows.forEach(function(x){
+    const p = x.p;
+    const txt = 'Hé ' + p.pseudo + ' ! Le cochon a inspecté ton prono Miss France 2027 et il manque : ' + x.manque.join(', ') + '. Tu as jusqu’au 12 décembre 23 h 40, sinon le cochon boude 🐷 https://' + SHARE_LINK;
+    box.append(h('div', {class:'suivi-row'},
+      h('div', {class:'who'}, playerAvatar(p, 'sm'), h('span', {text:p.pseudo})),
+      h('p', {class:'suivi-st' + (x.manque.length ? '' : ' ok'), text: x.manque.length ? 'Manque : ' + x.manque.join(', ') : '✅ Tout est complet'}),
+      (x.manque.length && !x.pending) ? h('a', {class:'btn ghost mini', href:'https://wa.me/?text=' + encodeURIComponent(txt), target:'_blank', rel:'noopener'}, '📣 Relancer sur WhatsApp') : null));
+  });
+  return box;
+}
+
+/* ---------- Récap « Ma soirée Miss France » (image à partager) ---------- */
+function makeRecapImage(){
+  const W = 1080, H = 1350;
+  const DISP = 'Fredoka, "Arial Rounded MT Bold", "Trebuchet MS", sans-serif';
+  const BODY = 'Manrope, -apple-system, "Segoe UI", system-ui, sans-serif';
+  const me = state.saved;
+  const r = state.config.result;
+  const list = state.pronos || [];
+  const sc = scoreOf(me, r);
+  let rank = 0;
+  if (r) {
+    const tots = list.map(function(p){ return scoreOf(p, r).total; }).sort(function(a, b){ return b - a; });
+    rank = tots.indexOf(sc.total) + 1;
+  }
+  const rx = (state.reactions && state.reactions[me.id]) || {};
+  let nReact = 0; Object.keys(rx).forEach(function(k){ nReact += (rx[k] || []).length; });
+  const hes = Number(lsGet(LS_HESITE)) || 0;
+  const vues = lsGet(LS_VUES) || {};
+  let topV = null; Object.keys(vues).forEach(function(k){ if (BY_ID[k] && (!topV || vues[k] > vues[topV])) topV = k; });
+  const badges = (computeBadges(list)[me.id] || []).map(function(k){ return BADGES[k].e + ' ' + BADGES[k].t; });
+  const cands = me.picks.map(function(id){ return BY_ID[id] || null; });
+  const fonts = document.fonts && document.fonts.load ? Promise.all([
+    document.fonts.load('700 60px Fredoka'), document.fonts.load('700 30px Manrope'), document.fonts.load('600 24px Manrope')
+  ]).catch(function(){}) : Promise.resolve();
+  return Promise.all([fonts, loadImg(myAvatarSrc()), Promise.all(cands.map(function(c){ return loadImg(c ? photoSrc(c.id) : null); })), loadImg(pigSvgSrc(0))]).then(function(res){
+    const av = res[1], photos = res[2], pig = res[3];
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#ff9fd0'); g.addColorStop(0.6, '#f0479f'); g.addColorStop(1, '#c8106f');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.3)';
+    for (let k = 0; k < 40; k++) { ctx.beginPath(); ctx.arc((k * 271) % W, (k * 173 + (k % 5) * 47) % 340, 2 + (k % 4) * 1.5, 0, Math.PI * 2); ctx.fill(); }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#fff'; ctx.font = '700 40px ' + DISP;
+    ctx.fillText('Pronos Miss France 2027', W / 2, 76);
+    ctx.font = '700 64px ' + DISP;
+    ctx.shadowColor = 'rgba(120,0,60,.35)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+    ctx.fillText('Ma soirée Miss France', W / 2, 150);
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    const ax = W / 2, ay = 238, ar = 58;
+    ctx.save(); ctx.beginPath(); ctx.arc(ax, ay, ar, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+    if (av) { const s = Math.max(2 * ar / av.width, 2 * ar / av.height); ctx.drawImage(av, ax - av.width * s / 2, ay - av.height * s / 2, av.width * s, av.height * s); }
+    else if (pig) ctx.drawImage(pig, ax - ar, ay - ar, 2 * ar, 2 * ar);
+    ctx.restore();
+    ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(ax, ay, ar, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#fff'; fitFont(ctx, me.pseudo, W - 160, 42, '700', DISP); ctx.fillText(me.pseudo, W / 2, 340);
+    const LAB = ['Miss France', '1re dauphine', '2e dauphine'];
+    ctx.fillStyle = 'rgba(255,255,255,.94)'; rrPath(ctx, 70, 370, W - 140, 330, 28); ctx.fill();
+    cands.forEach(function(c, i){
+      const y = 410 + i * 100, cx = 150, R = 42;
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, y + 36, R, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+      if (photos[i]) { const im = photos[i], s = Math.max(2 * R / im.width, 2 * R / im.height); ctx.drawImage(im, cx - im.width * s / 2, y + 36 - R, im.width * s, im.height * s); }
+      else { ctx.fillStyle = '#ffd6ea'; ctx.fillRect(cx - R, y + 36 - R, 2 * R, 2 * R); }
+      ctx.restore();
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#b0457f'; ctx.font = '700 22px ' + BODY; ctx.fillText(LAB[i].toUpperCase(), 215, y + 26);
+      ctx.fillStyle = '#5a1838'; fitFont(ctx, c ? missName(c) : '—', 560, 38, '700', DISP); ctx.fillText(c ? missName(c) : '—', 215, y + 66);
+      if (r && c) {
+        const pts = sc.detail[i];
+        ctx.textAlign = 'right'; ctx.font = '700 30px ' + BODY;
+        ctx.fillStyle = pts ? '#1f8f4e' : '#a01818';
+        ctx.fillText(pts ? '+' + pts + ' ✔' : '✘', W - 110, y + 50);
+      }
+      ctx.textAlign = 'center';
+    });
+    const ord = function(n){ return n === 1 ? '1er' : n + 'e'; };
+    const tiles = [
+      ['🏆 Mon score', r ? plural(sc.total, 'pt') : 'Verdict le 12/12'],
+      ['🥇 Mon classement', r ? ord(rank) + ' sur ' + list.length : plural(list.length, 'joueur') + ' en lice'],
+      ['💬 Réactions reçues', String(nReact)],
+      ['🤯 Changements d’avis', String(hes)],
+      ['👀 Miss la plus regardée', topV ? missName(BY_ID[topV]) : '—'],
+      ['🐷 Cochon-o-mètre', me.confiance && CONF[me.confiance] ? CONF[me.confiance].t : 'Pas réglé']
+    ];
+    tiles.forEach(function(t, i){
+      const col = i % 2, row = Math.floor(i / 2);
+      const x = 70 + col * 480, y = 725 + row * 140, w = 460, hh = 122;
+      ctx.fillStyle = 'rgba(255,255,255,.18)'; rrPath(ctx, x, y, w, hh, 22); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = '700 24px ' + BODY; ctx.fillText(t[0], x + w / 2, y + 42);
+      ctx.fillStyle = '#fff'; fitFont(ctx, t[1], w - 30, 40, '700', DISP); ctx.fillText(t[1], x + w / 2, y + 95);
+    });
+    if (badges.length) {
+      ctx.fillStyle = '#fff'; fitFont(ctx, badges.join('   '), W - 140, 30, '700', BODY);
+      ctx.fillText(badges.join('   '), W / 2, 1180);
+    }
+    ctx.fillStyle = '#fff'; rrPath(ctx, 170, 1222, W - 340, 64, 32); ctx.fill();
+    ctx.fillStyle = '#c8106f'; ctx.font = '700 28px ' + BODY;
+    ctx.fillText('Les pronos : ' + SHARE_LINK, W / 2, 1264);
+    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = '600 22px ' + BODY;
+    ctx.fillText('Signé : le cochon 🐷', W / 2, 1320);
+    return new Promise(function(done){
+      const url = cv.toDataURL('image/png');
+      if (cv.toBlob) cv.toBlob(function(b){ done({url:url, blob:b}); }, 'image/png');
+      else done({url:url, blob:null});
+    });
+  });
+}
+
+/* ---------- Image de mon podium à partager ---------- */
+const SHARE_LINK = 'tinyurl.com/pronos-miss';
+function loadImg(src){
+  return new Promise(function(res){
+    if (!src) { res(null); return; }
+    const im = new Image();
+    im.onload = function(){ res(im); };
+    im.onerror = function(){ res(null); };
+    im.src = src;
+  });
+}
+function pigSvgSrc(i){
+  let s = pigMedal(i).innerHTML;
+  if (s.indexOf('xmlns') === -1) s = s.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"');
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+}
+function rrPath(ctx, x, y, w, hgt, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + hgt, r);
+  ctx.arcTo(x + w, y + hgt, x, y + hgt, r);
+  ctx.arcTo(x, y + hgt, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function drawCover(ctx, img, x, y, w, hgt, r){
+  ctx.save(); rrPath(ctx, x, y, w, hgt, r); ctx.clip();
+  if (img) {
+    const s = Math.max(w / img.width, hgt / img.height);
+    const iw = img.width * s, ih = img.height * s;
+    ctx.drawImage(img, x + (w - iw) / 2, y + Math.min(0, (hgt - ih) * 0.25), iw, ih);
+  } else {
+    ctx.fillStyle = '#ffd6ea'; ctx.fillRect(x, y, w, hgt);
+  }
+  ctx.restore();
+}
+function fitFont(ctx, text, maxW, size, weight, family){
+  let s = size;
+  do { ctx.font = weight + ' ' + s + 'px ' + family; s -= 2; } while (ctx.measureText(text).width > maxW && s > 14);
+}
+function makePodiumImage(){
+  const W = 1080, H = 1350;
+  const DISP = 'Fredoka, "Arial Rounded MT Bold", "Trebuchet MS", sans-serif';
+  const BODY = 'Manrope, -apple-system, "Segoe UI", system-ui, sans-serif';
+  const pseudo = (state.saved && state.saved.pseudo) || state.pseudo || '';
+  const cands = state.picks.map(function(id){ return BY_ID[id] || null; });
+  const fonts = document.fonts && document.fonts.load ? Promise.all([
+    document.fonts.load('600 60px Fredoka'), document.fonts.load('700 40px Fredoka'),
+    document.fonts.load('700 30px Manrope'), document.fonts.load('500 26px Manrope')
+  ]).catch(function(){}) : Promise.resolve();
+  return Promise.all([
+    fonts,
+    loadImg(myAvatarSrc()),
+    Promise.all(cands.map(function(c){ return loadImg(c ? photoSrc(c.id) : null); })),
+    Promise.all([0, 1, 2].map(function(i){ return loadImg(pigSvgSrc(i)); }))
+  ]).then(function(r){
+    const me = r[1], photos = r[2], pigs = r[3];
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#ff9fd0'); g.addColorStop(0.55, '#f0479f'); g.addColorStop(1, '#c8106f');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.35)';
+    for (let k = 0; k < 46; k++) {
+      const px = (k * 233) % W, py = (k * 157 + (k % 7) * 61) % 760, pr = 2 + (k % 4) * 1.6;
+      ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#fff';
+    ctx.font = '700 58px ' + DISP;
+    ctx.shadowColor = 'rgba(120,0,60,.35)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+    ctx.fillText('Pronos Miss France 2027', W / 2, 92);
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    const ax = W / 2, ay = 198, ar = 66;
+    ctx.save(); ctx.beginPath(); ctx.arc(ax, ay, ar, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+    if (me) {
+      const s = Math.max(2 * ar / me.width, 2 * ar / me.height);
+      ctx.drawImage(me, ax - me.width * s / 2, ay - me.height * s / 2, me.width * s, me.height * s);
+    } else {
+      ctx.fillStyle = '#ffd6ea'; ctx.fillRect(ax - ar, ay - ar, 2 * ar, 2 * ar);
+      ctx.fillStyle = '#c8106f'; ctx.font = '700 64px ' + DISP; ctx.textBaseline = 'middle';
+      ctx.fillText((pseudo.charAt(0) || '?').toUpperCase(), ax, ay + 4); ctx.textBaseline = 'alphabetic';
+    }
+    ctx.restore();
+    ctx.lineWidth = 7; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(ax, ay, ar, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#fff';
+    fitFont(ctx, 'Le podium de ' + pseudo, W - 120, 44, '700', DISP);
+    ctx.fillText(pseudo ? 'Le podium de ' + pseudo : 'Mon podium', W / 2, 320);
+    const BASE = 1200;
+    const cols = [
+      {i:1, cx:200, w:290, ph:400, step:215},
+      {i:0, cx:540, w:330, ph:460, step:250},
+      {i:2, cx:880, w:290, ph:400, step:190}
+    ];
+    const STEP_LABEL = ['Miss France · 3 pts', '1re dauphine · 2 pts', '2e dauphine · 1 pt'];
+    cols.forEach(function(col){
+      const c = cands[col.i], x = col.cx - col.w / 2, sy = BASE - col.step, top = sy - 16 - col.ph;
+      ctx.fillStyle = 'rgba(255,255,255,.94)';
+      rrPath(ctx, x - 6, sy, col.w + 12, col.step - 6, 22); ctx.fill();
+      ctx.save(); ctx.shadowColor = 'rgba(90,0,45,.35)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+      ctx.fillStyle = '#fff'; rrPath(ctx, x - 6, top - 6, col.w + 12, col.ph + 12, 28); ctx.fill(); ctx.restore();
+      drawCover(ctx, photos[col.i], x, top, col.w, col.ph, 22);
+      const ps = col.i === 0 ? 128 : 108;
+      if (pigs[col.i]) ctx.drawImage(pigs[col.i], col.cx - ps / 2, top - ps * 0.6, ps, ps);
+      const nm = c ? missName(c) : '—';
+      ctx.fillStyle = '#8e0b52';
+      fitFont(ctx, nm, col.w - 16, col.i === 0 ? 40 : 34, '700', DISP);
+      ctx.fillText(nm, col.cx, sy + 58);
+      if (c && c.name) {
+        ctx.fillStyle = '#b0457f';
+        fitFont(ctx, c.name, col.w - 20, 24, '500', BODY);
+        ctx.fillText(c.name, col.cx, sy + 94);
+      }
+      ctx.fillStyle = '#e0218a';
+      rrPath(ctx, x + 14, sy + 118, col.w - 28, 50, 25); ctx.fill();
+      ctx.fillStyle = '#fff';
+      fitFont(ctx, STEP_LABEL[col.i], col.w - 48, 24, '700', BODY);
+      ctx.fillText(STEP_LABEL[col.i], col.cx, sy + 151);
+    });
+    ctx.fillStyle = '#fff'; rrPath(ctx, 150, 1224, W - 300, 66, 33); ctx.fill();
+    ctx.fillStyle = '#c8106f'; ctx.font = '700 30px ' + BODY;
+    ctx.fillText('Fais ton prono : ' + SHARE_LINK, W / 2, 1268);
+    ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.font = '600 24px ' + BODY;
+    ctx.fillText('Résultats le samedi 12 décembre sur TF1', W / 2, 1326);
+    return new Promise(function(res){
+      const url = cv.toDataURL('image/png');
+      if (cv.toBlob) cv.toBlob(function(b){ res({url:url, blob:b}); }, 'image/png');
+      else res({url:url, blob:null});
+    });
+  });
+}
+/* Sur iPhone, le partage est demandé à la page d'accueil (le cadre Google ne peut pas ouvrir le menu Partager) */
+function shareViaHome(blob, text){
+  return new Promise(function(res){
+    if (!blob || inHome() === false) { res('fail'); return; }
+    let done = false, timer = 0;
+    function fin(r){ if (done) return; done = true; clearTimeout(timer); window.removeEventListener('message', onMsg); res(r); }
+    function onMsg(e){
+      if (HOME_ORIGINS.indexOf(e.origin) === -1 || !e.data || e.data.pronos !== 1 || e.data.op !== 'shareResult') return;
+      const r = e.data.result;
+      if (r === 'started') { clearTimeout(timer); timer = setTimeout(function(){ fin('ok'); }, 1500); return; }
+      fin(r === 'fail' ? 'fail' : 'ok');
+    }
+    window.addEventListener('message', onMsg);
+    HOME_ORIGINS.forEach(function(o){ try { window.top.postMessage({pronos:1, op:'share', blob:blob, text:text}, o); } catch(e){} });
+    timer = setTimeout(function(){ fin('fail'); }, 2500);
+  });
+}
+function closeShare(){ const ov = document.getElementById('share-ov'); if (ov) ov.remove(); }
+function openShare(ev, maker, label, fname, shareText){
+  maker = typeof maker === 'function' ? maker : makePodiumImage;
+  label = label || '📸 Partager mon podium';
+  fname = fname || 'mon-podium-miss-france-2027.png';
+  const btn = ev && ev.currentTarget;
+  if (btn) { btn.disabled = true; btn.textContent = 'Préparation de l\'image…'; }
+  maker().then(function(img){
+    closeShare();
+    const touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+    const hint = h('p', {class:'share-hint', text: touch
+      ? 'Appuie longuement sur l\'image, puis « Partager » ou « Enregistrer dans Photos ».'
+      : 'Clic droit sur l\'image, puis « Enregistrer l\'image sous… ».'});
+    const file = (img.blob && typeof File === 'function') ? new File([img.blob], fname, {type:'image/png'}) : null;
+    const text = (shareText || 'Mon podium Miss France 2027 ! Fais le tien :') + ' https://' + SHARE_LINK;
+    let canShare = false;
+    try { canShare = !!(file && navigator.share && navigator.canShare && navigator.canShare({files:[file]})); } catch(e){}
+    function shareFailed(){ hint.classList.add('strong'); }
+    const shareBtn = h('button', {class:'btn gold', type:'button', onclick:function(){
+      if (canShare) {
+        navigator.share({files:[file], text:text}).catch(function(e){ if (!e || e.name !== 'AbortError') shareFailed(); });
+        return;
+      }
+      shareViaHome(img.blob, text).then(function(r){ if (r === 'fail') shareFailed(); });
+    }}, '📤 Partager l\'image');
+    const links = h('p', {class:'share-links'}, 'Ou envoie le lien de l\'appli : ',
+      h('a', {href:'https://wa.me/?text=' + encodeURIComponent(text), target:'_blank', rel:'noopener'}, 'WhatsApp'), ' · ',
+      h('a', {href:'sms:&body=' + encodeURIComponent(text), target:'_top'}, 'SMS'), ' · ',
+      h('a', {href:'mailto:?subject=' + encodeURIComponent('Pronos Miss France 2027') + '&body=' + encodeURIComponent(text), target:'_top'}, 'E-mail'));
+    const ov = h('div', {class:'share-ov', id:'share-ov', role:'dialog', 'aria-label':'Image de mon podium'},
+      h('img', {class:'share-img', src:img.url, alt:'Mon podium Miss France 2027'}),
+      h('div', {class:'share-actions'}, shareBtn),
+      hint,
+      links,
+      h('div', {class:'share-actions'}, h('button', {class:'btn ghost', type:'button', onclick:closeShare}, 'Fermer')));
+    ov.addEventListener('click', function(e){ if (e.target === ov) closeShare(); });
+    document.body.appendChild(ov);
+  }, function(){ toast('Impossible de créer l\'image, réessaie.'); }).then(function(){
+    if (btn) { btn.disabled = false; btn.textContent = label; }
+  });
+}
+
+/* ---------- Rendu : grille ---------- */
+function renderGrid(){
+  const g = $('#grid');
+  const q = norm(state.filter.trim());
+  const ro = isLocked() || state.readOnly;
+  $('#grid-title').textContent = ro ? 'Choisis dans la liste' : 'Choix pour : ' + SLOTS[state.active].label;
+  const items = CANDIDATES.filter(function(c){ return !q || norm(c.name + ' ' + c.region).indexOf(q) !== -1; });
+  if (!items.length) { g.replaceChildren(h('div', {class:'empty', style:'grid-column:1/-1'}, 'Aucune candidate ne correspond.')); return; }
+  g.replaceChildren.apply(g, items.map(function(c){
+    const r = state.picks.indexOf(c.id);
+    const label = c.name + ', Miss ' + c.region + (r !== -1 ? ', choisie en ' + SLOTS[r].short : '');
+    const src = photoSrc(c.id);
+    let visual;
+    if (src) {
+      visual = h('span', {class:'tile-photo', 'aria-hidden':'true'});
+      const img = photoImg(src);
+      img.addEventListener('error', function(){
+        const btn = visual.parentNode;
+        if (btn) btn.classList.remove('has-photo');
+        visual.replaceWith(h('span', {class:'av av-tile', style:'--h:' + c.hue, 'aria-hidden':'true'}, initials(c.name)));
+      });
+      visual.append(img);
+    } else visual = avatar(c, 'tile');
+    return h('button', {type:'button', class:'tile' + (r !== -1 ? ' is-picked' : '') + (src ? ' has-photo' : ''), 'aria-pressed':String(r !== -1),
+      'aria-label':label, onclick:function(){ openCand(c.id); }},
+      visual,
+      h('span', {class:'t-region', text:c.region}),
+      h('span', {class:'t-name', text:c.name}),
+          CAND_AGE[c.id] ? h('span', {class:'t-age', text:CAND_AGE[c.id] + ' ans'}) : null,
+      c.om ? h('span', {class:'chip', text:'Outre-mer'}) : null,
+      r !== -1 ? h('span', {class:'badge b' + (r+1), text:SLOTS[r].badge}) : null
+    );
+  }));
+}
+
+/* ---------- Rendu : barre d'enregistrement ---------- */
+function renderSaveBar(){
+  const btn = $('#save'), msg = $('#save-msg');
+  if (isLocked()) {
+    btn.disabled = true; btn.textContent = 'Pronos clos';
+    msg.textContent = state.saved ? 'Ton prono est enregistré. Rendez-vous le 12 décembre !' : 'Les pronos sont clos.';
+    return;
+  }
+  if (state.readOnly) { btn.disabled = true; btn.textContent = 'Lecture seule'; msg.textContent = 'Tu peux consulter, pas voter.'; return; }
+  if (state.connecting) { btn.disabled = true; btn.textContent = 'Connexion…'; msg.textContent = ''; return; }
+  if (state.noDb) { btn.disabled = true; btn.textContent = 'Hors ligne'; msg.textContent = 'Ouvre l’appli depuis son lien pour voter.'; return; }
+  const known = !!(state.uid && state.code);
+  // Inscription : le bouton envoie le formulaire, pour que le navigateur propose d'enregistrer l'identifiant
+  if (!known && state.authMode === 'signup') { btn.type = 'submit'; btn.setAttribute('form', 'signup'); }
+  else { btn.type = 'button'; btn.removeAttribute('form'); }
+  if (!known && state.authMode === 'login') {
+    btn.disabled = true; btn.textContent = 'Valider mon prono';
+    msg.textContent = 'Connecte-toi, ou inscris-toi pour voter.';
+    return;
+  }
+  const hasName = state.pseudo.trim().length > 0;
+  const hasPin = known || /^\d{4}$/.test(state.pin);
+  const hasPhoto = !!myAvatarSrc() || state.isOwner;
+  const ok = hasName && hasPhoto && !!state.picks[0] && hasPin;
+  btn.disabled = !ok || state.saving || (!state.dirty && !!state.saved);
+  btn.textContent = state.saving ? 'Enregistrement…' : (state.saved ? 'Mettre à jour mon prono' : 'Valider mon prono');
+  if (!hasName) msg.textContent = 'Indique ton pseudo pour valider.';
+  else if (!hasPhoto) msg.textContent = 'Prends ton selfie (touche le rond « + Photo ») pour valider.';
+  else if (!hasPin) msg.textContent = 'Choisis ton code secret à 4 chiffres.';
+  else if (!state.picks[0]) msg.textContent = 'Choisis au moins ta Miss France.';
+  else if (state.dirty) msg.textContent = state.saved ? 'Modifications non enregistrées.' : 'Clôture le 12 décembre à 23h40.';
+  else msg.textContent = isPending() ? 'Enregistré · en attente de validation par l’organisateur.' : 'Enregistré. Tu peux modifier jusqu’à la clôture.';
+}
+
+function renderNotice(){
+  let t = '';
+  if (state.noDb) t = 'Ouvre l’appli depuis son lien de partage pour enregistrer ton prono et voir ceux des amis.';
+  else if (state.readOnly) t = 'Tu consultes en lecture seule. Pour voter, demande à l’organisateur de t’inviter par e-mail. Tu peux déjà voir la tendance.';
+  else if (state.netNote) t = state.netNote;
+  $('#notice').textContent = t;
+}
+
+function renderPhotosLink(){
+  const url = state.config.photosUrl || DEFAULT_PHOTOS;
+  const a = $('#photos-link');
+  if (a.getAttribute('href') !== url) a.setAttribute('href', url);
+  let host = '';
+  try { host = new URL(url).hostname.replace(/^www\./, ''); } catch(e){}
+  $('#photos-src').textContent = 'Les 31 candidates en photo · s’ouvre sur ' + host;
+}
+
+/* Compte à rebours : mois (30 jours), jours, heures, minutes, secondes */
+function countdownText(ms){
+  let t = Math.max(0, Math.floor(ms / 1000));
+  const months = Math.floor(t / 2592000); t -= months * 2592000;
+  const d = Math.floor(t / 86400); t -= d * 86400;
+  const hh = Math.floor(t / 3600); t -= hh * 3600;
+  const mm = Math.floor(t / 60), ss = t - mm * 60;
+  const two = function(n){ return String(n).padStart(2, '0'); };
+  const parts = [];
+  if (months) parts.push(months + ' mois');
+  if (months || d) parts.push(d + 'j');
+  parts.push(two(hh) + 'h', two(mm) + 'm', two(ss) + 's');
+  return parts.join(' ');
+}
+/* Alarme des 3 dernières minutes (son généré, pas de fichier). Le navigateur exige
+   un premier toucher sur la page avant de pouvoir jouer un son. */
+let actx = null, alarmOn = true, lastBeep = -1;
+function unlockAudio(){
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; actx = new C(); }
+    if (actx.state === 'suspended') actx.resume();
+    const b = actx.createBuffer(1, 1, 22050), src = actx.createBufferSource();
+    src.buffer = b; src.connect(actx.destination); src.start(0);
+  } catch (e) {}
+}
+function beep(){
+  if (!actx || !alarmOn || actx.state !== 'running') return;
+  const t = actx.currentTime;
+  [[0, 880], [0.2, 660]].forEach(function(n){
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'square'; o.frequency.value = n[1];
+    g.gain.setValueAtTime(0.0001, t + n[0]);
+    g.gain.exponentialRampToValueAtTime(0.3, t + n[0] + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + n[0] + 0.17);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t + n[0]); o.stop(t + n[0] + 0.18);
+  });
+}
+function renderPill(){
+  const p = $('#pill');
+  const stage = function(urgent, big, blink, alarm){
+    p.classList.toggle('urgent', urgent); p.classList.toggle('big', big);
+    p.classList.toggle('blink', blink); p.classList.toggle('alarm', alarm);
+  };
+  if (state.config.result) { stage(false, false, false, false); p.textContent = 'Résultat publié'; p.classList.add('closed'); return; }
+  const left = ANNONCE - Date.now();
+  if (left <= 0) { stage(true, true, false, false); p.replaceChildren(h('b', {text:'C’est l’heure !'})); p.classList.remove('closed'); return; }
+  p.classList.remove('closed');
+  const min = left / 60000;
+  const alarm = min <= 3;
+  stage(min <= 60, min <= 30, min <= 15, alarm);
+  p.replaceChildren(h('small', {text:'Annonce des résultats dans'}), h('b', {text:countdownText(left)}),
+    alarm ? h('small', {class:'pill-note', text: alarmOn ? '🔔 Touche pour couper l’alarme' : '🔕 Alarme coupée'}) : '');
+  if (alarm) {
+    const sec = Math.floor(left / 1000);
+    if (sec !== lastBeep) { lastBeep = sec; if (sec <= 30 || sec % 2 === 0) beep(); }
+  }
+}
+
+/* ---------- Rendu : verrou ---------- */
+function gate(title, text){
+  return h('div', {class:'gate'},
+    h('svg', {viewBox:'0 0 24 24', fill:'none', stroke:'currentColor', 'stroke-width':'1.6', 'aria-hidden':'true'}),
+    h('h2', {text:title}),
+    h('p', {class:'muted', text:text}),
+    h('button', {class:'btn gold', type:'button', onclick:function(){ setTab('prono'); }}, isPending() ? 'Voir mon prono' : 'Faire mon prono')
+  );
+}
+function fixGateIcon(root){
+  const svg = root.querySelector('.gate svg');
+  if (svg) svg.innerHTML = '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>';
+}
+
+/* ---------- Rendu : résultat officiel ---------- */
+function resultCard(){
+  const r = state.config.result;
+  return h('div', {class:'result'},
+    h('div', {class:'eyebrow', text:'Résultat officiel'}),
+    SLOTS.map(function(s, i){
+      const c = BY_ID[r[i]]; if (!c) return null;
+      return h('div', {class:'result-row'}, pigMedal(i), avatar(c, 'xs'),
+        h('span', null, h('b', {text:missName(c)}), ' · ' + s.short));
+    })
+  );
+}
+
+/* ---------- Rendu : tendance ---------- */
+function standVisual(c, rank){
+  const src = photoSrc(c.id);
+  if (!src) return avatar(c, 'xl');
+  const box = h('span', {class:'stand-photo r' + rank, 'aria-hidden':'true'});
+  const img = photoImg(src);
+  img.addEventListener('error', function(){ box.replaceWith(h('span', {class:'av av-xl', style:'--h:' + c.hue, 'aria-hidden':'true'}, initials(c.name))); });
+  box.append(img);
+  return box;
+}
+function renderTrend(){
+  const v = $('#view-trend'); v.replaceChildren();
+  if (!canSeeOthers()) {
+    v.append(isPending()
+      ? gate('Ton prono attend sa validation', 'L’organisateur doit valider ton inscription. Tu découvriras la tendance dès que c’est fait.')
+      : gate('La tendance se dévoile après ton prono', 'Valide ton podium pour découvrir ce que pensent tes amis. Comme ça, personne ne copie.'));
+    fixGateIcon(v); return;
+  }
+  const list = state.pronos;
+  // Sous-titre : les 3 premières de la tendance avec leurs points
+  const top3 = tally(list).slice(0, 3).map(function(r){ return missName(BY_ID[r.id]) + ' ' + plural(r.pts, 'pt'); });
+  v.append(h('div', null,
+    h('div', {class:'eyebrow', text:'Tendance du groupe'}),
+    h('h2', {text: list.length ? 'Le podium des pronos' : 'Pas encore de prono'}),
+    h('p', {class:'muted', text: plural(list.length, 'prono') + (top3.length ? ' · ' + top3.join(', ') : '')})
+  ));
+  liveBanner(v);
+  if (state.config.result) v.append(resultCard());
+  tribunalSection(v);
+  if (state.loading) { v.append(h('div', {class:'empty', text:'Chargement des pronos…'})); return; }
+  const t = tally(list);
+  if (!t.length) { v.append(h('div', {class:'empty', text:'Partage le lien à tes amis pour lancer la tendance.'})); return; }
+
+  const top = [t[1], t[0], t[2]];
+  const steps = [2, 1, 3];
+  v.append(h('div', {class:'stand', 'aria-label':'Podium du groupe'},
+    top.map(function(r, k){
+      if (!r) return h('div', {class:'stand-col'});
+      const c = BY_ID[r.id];
+      const pct = Math.round(r.c[0] / list.length * 100);
+      return h('div', {class:'stand-col' + (pickOut(r.id) ? ' is-out' : '')},
+        standVisual(c, steps[k]),
+        h('span', {class:'stand-name', text:missName(c) + (pickOut(r.id) ? ' 😭' : '')}),
+        h('span', {class:'stand-pct', text: plural(r.pts, 'pt') + (pct ? ' · ' + pct + ' % en Miss' : '')}),
+        h('div', {class:'step s' + steps[k]}, String(steps[k]))
+      );
+    })
+  ));
+
+  const max = t[0].pts;
+  const ol = h('ol', {class:'rank'});
+  t.forEach(function(r, i){
+    const c = BY_ID[r.id];
+    ol.append(h('li', {class:'rank-row' + (pickOut(r.id) ? ' is-out' : '')},
+      h('span', {class:'rank-n', text:String(i+1)}),
+      avatar(c, 'sm'),
+      h('div', {class:'rank-main'},
+        h('div', {class:'rank-top'}, h('span', {class:'rank-name', text:missName(c)}), h('span', {class:'rank-pts', text:plural(r.pts, 'pt')})),
+        h('div', {class:'bar', 'aria-hidden':'true'}, h('span', {style:'width:' + Math.max(4, Math.round(r.pts / max * 100)) + '%'})),
+        h('div', {class:'rank-meta'}, h('span', {text:c.name}),
+          r.c.map(function(n, j){ return n ? h('span', {class:'cnt', text:SLOTS[j].short + ' ×' + n}) : null; }))
+      )
+    ));
+  });
+  v.append(ol);
+  elimSection(v);
+  badgesSection(v);
+  linksSection(v);
+
+  /* Tous les commentaires, du plus récent au plus ancien */
+  const notes = [];
+  list.forEach(function(p){
+    p.picks.forEach(function(id, i){ if (id && p.comments[i]) notes.push({p:p, id:id, i:i}); });
+  });
+  notes.sort(function(a, b){ return b.p.updatedAt - a.p.updatedAt || a.i - b.i; });
+  v.append(h('div', null,
+    h('div', {class:'eyebrow', text:'Les commentaires'}),
+    h('h3', {text: notes.length ? 'Ce qu\u2019en disent les amis' : 'Pas encore de commentaire'})
+  ));
+  if (notes.length) v.append(h('div', {class:'feed'}, notes.map(function(n){
+    const c = BY_ID[n.id];
+    return h('article', {class:'note'},
+      avatar(c, 'sm'),
+      h('div', {class:'note-body'},
+        h('div', {class:'note-head'}, h('b', {class:'note-who'}, playerAvatar(n.p, 'xxs'), n.p.pseudo), h('span', {class:'note-tag', text:SLOTS[n.i].short + ' : ' + missName(c)})),
+        h('p', {class:'note-text', text:'\u00ab ' + n.p.comments[n.i] + ' \u00bb'})
+      )
+    );
+  })));
+}
+
+/* ---------- Rendu : amis ---------- */
+const confirmDel = {};
+function renderFriends(){
+  const v = $('#view-friends'); v.replaceChildren();
+  if (!canSeeOthers()) {
+    v.append(isPending()
+      ? gate('Ton prono attend sa validation', 'L’organisateur doit valider ton inscription. Tu verras ensuite les pronos des amis.')
+      : gate('Les pronos des amis arrivent après le tien', 'Valide ton podium pour lire les choix et les commentaires de chacun.'));
+    fixGateIcon(v);
+    v.append(state.isOwner ? ownerPanel() : adminLogin());
+    return;
+  }
+  const result = state.config.result;
+  let list = state.pronos.slice();
+  const scores = {};
+  list.forEach(function(p){ scores[p.id] = scoreOf(p, result); });
+  if (result) list.sort(function(a,b){ return scores[b.id].total - scores[a.id].total || a.pseudo.localeCompare(b.pseudo, 'fr'); });
+  else list.sort(function(a,b){ return b.updatedAt - a.updatedAt; });
+
+  v.append(h('div', null,
+    h('div', {class:'eyebrow', text:'Les amis'}),
+    h('h2', {text: result ? 'Classement des parieurs' : 'Les pronos de chacun'}),
+    h('p', {class:'muted', text: result ? '5 pts : bonne candidate à la bonne place · 2 pts : dans le podium, mais pas à la bonne place.' : plural(list.length, 'prono') + ', du plus récent au plus ancien.'})
+  ));
+
+  if (result && list.length) {
+    v.append(h('ol', {class:'board'}, list.map(function(p, i){
+      return h('li', null, h('span', {class:'board-who'}, (i+1) + '.', playerAvatar(p, 'xs'), p.pseudo + (p.id === state.uid ? ' (toi)' : '')), h('b', {text:plural(scores[p.id].total, 'pt')}));
+    })));
+    v.append(h('button', {class:'btn gold dip-btn', type:'button', onclick:function(ev){ openShare(ev, makeDiplomaImage, '🏆 Le diplôme du Cochon d’or', 'diplome-cochon-d-or-2027.png', 'Le Cochon d’or des Pronos Miss France 2027 ! 🏆'); }}, '🏆 Le diplôme du Cochon d’or'));
+  }
+
+  if (state.loading) v.append(h('div', {class:'empty', text:'Chargement des pronos…'}));
+  else if (!list.length) v.append(h('div', {class:'empty', text:'Aucun prono pour l’instant.'}));
+
+  const cards = h('div', {class:'cards'});
+  list.forEach(function(p){
+    const mine = p.id === state.uid;
+    const sc = scores[p.id];
+    let del = null;
+    if (state.isOwner && !mine && state.api) {
+      del = h('button', {class:'btn danger', type:'button', onclick:function(){
+        if (!confirmDel[p.id]) { confirmDel[p.id] = true; renderFriends(); setTimeout(function(){ delete confirmDel[p.id]; renderFriends(); }, 4000); return; }
+        api('adminDeletePronos', state.adminCode, p.id).then(function(st){ applyState(st); toast('Prono retiré'); }, function(){ toast('Impossible de retirer ce prono.'); });
+      }}, confirmDel[p.id] ? 'Confirmer' : 'Retirer');
+    }
+    cards.append(h('article', {class:'card' + (mine ? ' mine' : '')},
+      h('div', {class:'card-head'},
+        h('div', null, h('div', {class:'who'}, playerAvatar(p, 'sm'), h('span', null, p.pseudo, mine ? h('small', {text:'toi'}) : null)), h('div', {class:'when', text:fmtDate(p.updatedAt)})),
+        result ? h('span', {class:'score', text:plural(sc.total, 'pt')}) : del
+      ),
+      funBadges(p),
+      cardExtras(p),
+      SLOTS.map(function(s, i){
+        const c = BY_ID[p.picks[i]]; if (!c) return null;
+        return h('div', {class:'pick' + (pickOut(c.id) ? ' is-out' : '')}, avatar(c, 'xs'),
+          h('div', {class:'pick-body'},
+            h('div', {class:'pick-line'}, h('span', {class:'pick-rank', text:s.short}), h('span', {class:'pick-name', text:missName(c)}), pickOut(c.id) ? h('span', {class:'pick-out', text:'😭 éliminée'}) : null,
+              (result && sc.detail[i]) ? h('span', {class:'pick-pts', text:'+' + sc.detail[i]}) : null),
+            p.comments[i] ? h('p', {class:'pick-c', text:'« ' + p.comments[i] + ' »'}) : null
+          ));
+      }),
+      (result && del) ? h('div', null, del) : null
+    ));
+  });
+  v.append(cards);
+  v.append(state.isOwner ? ownerPanel() : adminLogin());
+}
+
+/* ---------- Espace organisateur ---------- */
+function writeConfig(patch){
+  if (!state.api) return Promise.resolve();
+  return api('adminSetConfig', state.adminCode, patch).then(function(st){ applyState(st); toast('C’est enregistré'); }, function(){ toast('L’enregistrement a échoué.'); });
+}
+const confirmRefus = {};
+function pendingPanel(){
+  const list = state.pendingList;
+  const box = h('div', {class:'pend'},
+    h('h3', null, 'Inscriptions à valider', list.length ? h('span', {class:'pend-badge', text:String(list.length)}) : null));
+  if (!list.length) { box.append(h('p', {class:'muted', text:'Aucune inscription en attente. Tu reçois un e-mail à chaque nouvelle inscription.'})); return box; }
+  list.forEach(function(p){
+    box.append(h('div', {class:'pend-item'},
+      h('div', {class:'pend-head'}, playerAvatar(p, 'sm'), h('b', {text:p.pseudo}), h('small', {text:fmtDate(p.updatedAt)})),
+      h('ul', {class:'pend-picks'}, SLOTS.map(function(s, i){
+        const c = BY_ID[p.picks[i]]; if (!c) return null;
+        return h('li', null, s.short + ' : ' + missName(c) + (p.comments[i] ? ' · « ' + p.comments[i] + ' »' : ''));
+      })),
+      h('div', {class:'pend-actions'},
+        h('button', {class:'btn gold', type:'button', onclick:function(){ validerInscription(p, true); }}, 'Valider'),
+        h('button', {class:'btn line', type:'button', onclick:function(){
+          if (!confirmRefus[p.id]) { confirmRefus[p.id] = true; renderFriends(); setTimeout(function(){ delete confirmRefus[p.id]; renderFriends(); }, 4000); return; }
+          validerInscription(p, false);
+        }}, confirmRefus[p.id] ? 'Confirmer le refus' : 'Refuser'))
+    ));
+  });
+  return box;
+}
+function validerInscription(p, ok){
+  if (!state.api) return;
+  api('adminValider', state.adminCode, p.id, ok).then(function(st){
+    applyState(st); toast(ok ? '« ' + p.pseudo + ' » est validé' : 'Inscription refusée');
+  }, function(){ toast('L’opération a échoué. Réessaie.'); });
+}
+function adminLogin(){
+  const box = h('section', {class:'owner'});
+  if (!state.loginOpen) {
+    // Accès secret : 5 appuis rapides sur le cochon du logo
+    box.hidden = true;
+    return box;
+  }
+  const inp = h('input', {class:'input', id:'admin-code', type:'password', inputmode:'numeric', pattern:'[0-9]*', autocomplete:'off', placeholder:'Code organisateur'});
+  box.append(h('label', {class:'field', for:'admin-code'}, h('span', {text:'Code organisateur'}), inp));
+  box.append(h('div', {class:'row'},
+    h('button', {class:'btn gold', type:'button', onclick:function(){
+      const code = inp.value.trim();
+      if (!code || !state.api) return;
+      api('checkCode', code).then(function(ok){
+        if (!ok) { toast('Code incorrect.'); return; }
+        state.adminCode = code; state.isOwner = true; state.loginOpen = false; refresh();
+        lsSet(LS_ADMIN, code); toast('Espace organisateur ouvert'); renderAll();
+      }, function(){ toast('Vérification impossible. Réessaie.'); });
+    }}, 'Ouvrir'),
+    h('button', {class:'btn ghost', type:'button', onclick:function(){ state.loginOpen = false; renderFriends(); }}, 'Annuler')
+  ));
+  return box;
+}
+function ownerPanel(){
+  const locked = isLocked();
+  if (state.config.result && !state.resDraft.some(Boolean)) state.resDraft = state.config.result.map(function(x){ return x || ''; });
+  const p = h('section', {class:'owner'},
+    h('div', null, h('h3', {text:'Espace organisateur'}), h('p', {class:'muted', text:'Visible seulement avec le code organisateur.'}),
+      h('button', {class:'btn ghost', type:'button', onclick:function(){ state.isOwner = false; state.adminCode = ''; state.pendingList = []; lsDel(LS_ADMIN); renderAll(); }}, 'Quitter l’espace organisateur')),
+    pendingPanel(),
+    h('div', {class:'row'},
+      h('span', {text: locked ? 'Les pronos sont clos.' : 'Pronos ouverts jusqu’au 12 déc. à 23h40.'}),
+      h('button', {class:'btn ghost', type:'button', onclick:function(){ writeConfig({locked: !locked}); }}, locked ? 'Rouvrir' : 'Clore maintenant')
+    )
+  );
+  const grid = h('div', {class:'res-grid'});
+  SLOTS.forEach(function(s, i){
+    const sel = h('select', {id:'res-' + i}, h('option', {value:''}, '—'),
+      CANDIDATES.map(function(c){ return h('option', {value:c.id}, c.name + ' (' + c.region + ')'); }));
+    sel.value = state.resDraft[i] || '';
+    sel.addEventListener('change', function(){ state.resDraft[i] = sel.value; });
+    grid.append(h('label', {class:'field', for:'res-' + i}, h('span', {text:'Résultat : ' + s.label}), sel));
+  });
+  p.append(grid);
+  p.append(h('div', {class:'row'},
+    h('button', {class:'btn gold', type:'button', onclick:function(){
+      const r = state.resDraft.slice();
+      if (r.some(function(x){ return !x || !BY_ID[x]; })) { toast('Choisis les trois places.'); return; }
+      if (new Set(r).size !== 3) { toast('Trois candidates différentes, s’il te plaît.'); return; }
+      writeConfig({result:r, locked:true});
+    }}, 'Publier le résultat'),
+    state.config.result ? h('button', {class:'btn ghost', type:'button', onclick:function(){ state.resDraft = ['','','']; writeConfig({result:null}); }}, 'Effacer le résultat') : null
+  ));
+  p.append(ownerExtras());
+  const urlIn = h('input', {class:'input', id:'photos-url', type:'url', inputmode:'url', placeholder:'https://…', autocomplete:'off'});
+  urlIn.value = state.photosDraft != null ? state.photosDraft : (state.config.photosUrl || DEFAULT_PHOTOS);
+  urlIn.addEventListener('input', function(){ state.photosDraft = urlIn.value; });
+  p.append(h('label', {class:'field', for:'photos-url'}, h('span', {text:'Lien du bouton « Voir les portraits officiels »'}), urlIn));
+  p.append(h('div', {class:'row'},
+    h('button', {class:'btn ghost', type:'button', onclick:function(){
+      const u = safeUrl(urlIn.value);
+      if (!u) { toast('Colle une adresse qui commence par https://'); return; }
+      state.photosDraft = null; writeConfig({photosUrl:u});
+    }}, 'Enregistrer le lien'),
+    state.config.photosUrl ? h('button', {class:'btn ghost', type:'button', onclick:function(){ state.photosDraft = null; writeConfig({photosUrl:null}); }}, 'Lien par défaut') : null
+  ));
+  p.append(photosPanel());
+  return ordreSoiree(p);
+}
+
+/* ---------- Photos des candidates (organisateur) ---------- */
+/* Chaque photo est réduite (moins de 45 000 caractères) puis enregistrée dans le Google Sheets.
+   Jusqu’à 8 photos par candidate ; la première est la photo principale (grille, podium). */
+const PHOTOS_MAX = 8;
+function shrinkToDataUrl(blob){
+  return new Promise(function(resolve, reject){
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = function(){
+      let max = 360, out = '';
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.max(1, Math.round(img.naturalWidth * s)), hh = Math.max(1, Math.round(img.naturalHeight * s));
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#fff5fa'; ctx.fillRect(0, 0, w, hh);
+        ctx.drawImage(img, 0, 0, w, hh);
+        let q = 0.8; out = cv.toDataURL('image/jpeg', q);
+        while (out.length > 45000 && q > 0.4) { q -= 0.1; out = cv.toDataURL('image/jpeg', q); }
+        if (out.length <= 45000) break;
+        max = Math.round(max * 0.75);
+      }
+      URL.revokeObjectURL(url);
+      if (out.length > 45000 || !DATA_URL_RE.test(out)) { reject({code:'decode'}); return; }
+      resolve(out);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject({code:'decode'}); };
+    img.src = url;
+  });
+}
+function setGallery(cid, list){
+  const clean = (Array.isArray(list) ? list : []).filter(function(x){
+    return x && typeof x.id === 'string' && typeof x.img === 'string' && x.img.length < 60000 && DATA_URL_RE.test(x.img);
+  }).map(function(x){ return {id:x.id, img:x.img}; });
+  state.gallery[cid] = clean;
+  if (clean.length) state.photoData[cid] = clean[0].img; else delete state.photoData[cid];
+  state.photosVer++;
+}
+function loadGallery(cid){
+  if (!state.api || state.galLoading[cid]) return;
+  state.galLoading[cid] = true;
+  api('getCandidatePhotos', cid).then(function(list){
+    setGallery(cid, list);
+  }, function(){ if (!state.gallery[cid]) state.gallery[cid] = null; }).then(function(){
+    delete state.galLoading[cid];
+    if (state.modal === cid) renderModal();
+    if (state.isOwner && state.phOpen === cid) renderFriends();
+    renderGrid(); renderPodium(true);
+  });
+}
+function addPhotos(cid, files){
+  if (!state.api || !files.length) return;
+  state.uploading[cid] = true; renderFriends();
+  const room = PHOTOS_MAX - ((state.gallery[cid] || []).length);
+  const todo = Array.prototype.slice.call(files, 0, Math.max(0, room));
+  if (files.length > todo.length) toast('Maximum ' + PHOTOS_MAX + ' photos par candidate.');
+  let ok = 0, chain = Promise.resolve();
+  todo.forEach(function(f){
+    chain = chain.then(function(){
+      return shrinkToDataUrl(f).then(function(data){
+        return api('adminAddPhoto', state.adminCode, cid, data).then(function(list){ setGallery(cid, list); ok++; });
+      });
+    }).catch(function(e){
+      toast(e && e.code === 'decode' ? 'Format non lu. Utilise une photo JPG ou PNG.' : 'L’envoi d’une photo a échoué.');
+    });
+  });
+  chain.then(function(){
+    if (ok) toast(plural(ok, 'photo') + ' ajoutée' + (ok > 1 ? 's' : '') + ' pour ' + BY_ID[cid].name);
+    delete state.uploading[cid]; renderAll();
+  });
+}
+function galleryAction(fn, cid, pid, msg){
+  if (!state.api) return;
+  state.uploading[cid] = true; renderFriends();
+  api(fn, state.adminCode, cid, pid).then(function(list){ setGallery(cid, list); if (msg) toast(msg); },
+    function(){ toast('L’opération a échoué. Réessaie.'); })
+  .then(function(){ delete state.uploading[cid]; renderAll(); });
+}
+function photosPanel(){
+  const count = CANDIDATES.filter(function(c){ return photoSrc(c.id); }).length;
+  const box = h('details', {class:'ph-box', open: state.photosOpen ? true : null},
+    h('summary', null, h('span', {text:'Photos des candidates'}), h('span', {class:'ph-count', text:count + ' / 31'}))
+  );
+  box.addEventListener('toggle', function(){ state.photosOpen = box.open; });
+  if (!state.api) {
+    box.append(h('p', {class:'muted', text:'L’ajout de photos n’est pas disponible ici. Ouvre l’appli depuis son lien.'}));
+    return box;
+  }
+  box.append(h('p', {class:'muted', text:'Jusqu’à ' + PHOTOS_MAX + ' photos par candidate. La première (★) s’affiche dans la liste et sur le podium ; les autres défilent quand on touche la candidate. Utilise uniquement des photos que tu as le droit de diffuser.'}));
+  const list = h('div', {class:'ph-list'});
+  CANDIDATES.forEach(function(c){
+    const has = !!photoSrc(c.id);
+    const busy = !!state.uploading[c.id];
+    const open = state.phOpen === c.id;
+    const gal = state.gallery[c.id];
+    const row = h('div', {class:'ph-row'},
+      avatar(c, 'sm'),
+      h('span', {class:'ph-name'}, c.name, h('small', {text:'Miss ' + c.region + (gal ? ' · ' + plural(gal.length, 'photo') : '')})),
+      h('span', {class:'ph-actions'},
+        busy ? h('span', {class:'muted', text:'Envoi…'}) : null,
+        h('button', {class:'btn ghost', type:'button', 'aria-expanded':String(open),
+          onclick:function(){ state.phOpen = open ? null : c.id; if (!open && !state.gallery[c.id]) loadGallery(c.id); renderFriends(); }}, open ? 'Fermer' : (has ? 'Gérer' : 'Ajouter'))
+      )
+    );
+    if (open) {
+      const help = h('div', {class:'ph-help'});
+      if (!gal && state.galLoading[c.id]) help.append(h('p', {class:'muted', text:'Chargement des photos…'}));
+      if (gal && gal.length) {
+        help.append(h('div', {class:'ph-thumbs'}, gal.map(function(ph, i){
+          return h('div', {class:'ph-thumb' + (i === 0 ? ' main' : '')},
+            h('img', {src:ph.img, alt:'Photo ' + (i+1) + ' de ' + c.name}),
+            busy ? null : h('button', {class:'t-x', type:'button', 'aria-label':'Retirer la photo ' + (i+1),
+              onclick:function(){ galleryAction('adminRemovePhoto', c.id, ph.id, 'Photo retirée'); }}, '×'),
+            i === 0 ? h('span', {class:'t-main', text:'★ principale'}) :
+              (busy ? null : h('button', {class:'t-star', type:'button', 'aria-label':'Mettre la photo ' + (i+1) + ' en principale',
+                onclick:function(){ galleryAction('adminMainPhoto', c.id, ph.id, 'Photo principale changée'); }}, '★'))
+          );
+        })));
+      }
+      const q = c.name + ' Miss ' + c.region + ' 2026';
+      const full = gal && gal.length >= PHOTOS_MAX;
+      const input = h('input', {type:'file', accept:'image/*', multiple:true, 'aria-label':'Ajouter des photos de ' + c.name});
+      input.addEventListener('change', function(){ const fs = input.files ? Array.prototype.slice.call(input.files) : []; input.value = ''; if (fs.length) addPhotos(c.id, fs); });
+      help.append(
+        h('div', {class:'ph-step'}, h('i', null, '1'), h('span', {text:'Cherche ses photos sur le web :'})),
+        h('a', {class:'ph-search', href:'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q), target:'_blank', rel:'noopener noreferrer'}, 'Chercher « ' + c.name + ' » sur Google Images ↗'),
+        h('div', {class:'ph-step'}, h('i', null, '2'), h('span', {text:'Sur l’iPhone : appui long sur chaque photo, puis « Ajouter à Photos ». Reviens ensuite ici.'})),
+        h('div', {class:'ph-step'}, h('i', null, '3'), h('span', {text:'Choisis une ou plusieurs photos dans ta photothèque :'})),
+        full ? h('p', {class:'muted', text:'Maximum atteint (' + PHOTOS_MAX + ' photos). Retire une photo pour en ajouter une autre.'})
+             : (busy ? h('p', {class:'muted', text:'Envoi en cours…'}) : h('span', {class:'btn ghost file-btn'}, 'Ajouter des photos', input))
+      );
+      row.append(help);
+    }
+    list.append(row);
+  });
+  box.append(list);
+  return box;
+}
+
+/* ---------- Fenêtre candidate : photos + choix ---------- */
+let modalReturn = null;
+const BLAGUES = [
+  "Ne cherche pas, il n'y a pas de photo de nu. 🙈",
+  "Zoomer ne la fera pas venir chez toi.",
+  "Non, elle ne répondra pas à ton message Instagram.",
+  "Tourne l'écran, quelqu'un regarde par-dessus ton épaule. 👀",
+  "Elle a révisé sa culture générale. Toi, tu révises tes excuses.",
+  "Elle parle trois langues. Toi, tu parles à ton frigo.",
+  "Elle marche avec 12 cm de talons. Toi, tu tombes en pantoufles.",
+  "Ce sourire a demandé 3 mois de répétitions. Le tien, une tartine de Nutella.",
+  "Elle sourit depuis 6 h du matin. Toi, tu fais la tête depuis le café.",
+  "Ce n'est pas un site de rencontre. Enfin… pas officiellement.",
+  "Les photos ne deviennent pas plus nettes si tu plisses les yeux.",
+  "Ce n'est pas en tapotant l'écran qu'elle va te faire un clin d'œil.",
+  "3 points si elle gagne. 0 point pour ta dignité si tu restes 10 minutes sur sa photo.",
+  "Choisis avec ton cœur, pas avec tes yeux. Bon… avec les deux.",
+  "Le cochon a déjà voté pour elle. Le cochon n'y connaît rien. 🐷",
+  "Jean-Pierre Foucault est fier de toi : tu sais cliquer.",
+  "Sylvie Tellier n'est plus là pour t'aider. Débrouille-toi.",
+  "Plus tu la regardes, moins tu marques de points. C'est faux, mais tu as eu peur.",
+  "Rappel : le défilé en maillot, c'est le 12 décembre à la télé. Pas ici.",
+  "Elle a une écharpe de Miss. Toi, une écharpe de ton club de foot. Égalité.",
+  "Capture d'écran détectée… non, on rigole. Mais tu as eu chaud.",
+  "Elle a fait 2 000 km pour être là. Toi, tu as eu la flemme d'aller au pain.",
+  "Cliquer deux fois ne compte pas double. On a vérifié.",
+  "Elle a appris à sourire sans cligner des yeux. Toi, à cligner sans sourire.",
+  "Ta mère t'a dit que tu étais le plus beau. Elle, c'est un jury qui va le dire.",
+  "Ce n'est pas la bonne appli pour envoyer un cœur. ❤️ Raté.",
+  "Elle connaît toutes les préfectures de France. Toi, le code du digicode. Et encore.",
+  "Non, il n'y a pas de version « sans écharpe ».",
+  "Inutile d'agrandir avec deux doigts, on a déjà essayé.",
+  "Pas de bouton « Voir son numéro ». Désolé.",
+  "Si tu restes encore 2 minutes sur sa photo, on prévient ta moitié.",
+  "Tu es sûr que tu regardes son sourire ?",
+  "Elle connaît son profil gauche et son profil droit. Toi, tu as découvert ton double menton en visio.",
+  "Elle a 12 ans de danse classique. Toi, 12 ans de Just Dance.",
+  "Elle sait marcher droit en talons sur un escalier. Toi, en baskets sur un trottoir, c'est pas gagné.",
+  "Tu as regardé cette photo plus longtemps que ton relevé de compte ce mois-ci.",
+  "Respire. C'est juste un pronostic.",
+  "Pas besoin d'enregistrer la photo, elle sera encore là demain.",
+  "Ce n'est pas un profil Tinder. On ne peut pas « swiper ».",
+  "Les meilleurs pronostiqueurs choisissent au feeling. Les pires aussi.",
+  "Tu viens de faire « oh » à voix haute. On t'a entendu.",
+  "Ta moitié vient de lever les yeux. Ferme vite.",
+  "Tu peux arrêter de sourire bêtement devant ton téléphone.",
+  "Elle a des abdos. Toi, tu as des abdos aussi. Bien cachés. Très bien cachés.",
+  "Elle tient la pose 10 minutes sans bouger. Toi, tu ne tiens pas 10 minutes sans ton téléphone.",
+  "Pense à charger ton téléphone avant la soirée. Le suspense, ça vide la batterie.",
+  "Tu as le droit d'applaudir devant ta télé. Personne ne te jugera. Enfin, si.",
+  "Ton pouce hésite au-dessus de l'écran. Le cochon a vu.",
+  "Tu as tourné ton téléphone à l'horizontale. Pour mieux voir le paysage, bien sûr.",
+  "Luminosité à fond ? Sérieusement ?",
+  "Tu peux reposer ton téléphone, c'est l'heure de manger.",
+  "Ça fait 4 Miss d'affilée que tu regardes en silence. Suspect.",
+  "Ton historique de clics est confidentiel. Sauf pour le cochon.",
+  "Tu as tapé « Miss » dans Google 3 fois aujourd'hui. On dit ça, on dit rien.",
+  "Le cochon a noté l'heure de ta visite. Et la durée.",
+  "Tes lunettes sont sales ? Ah non, tu plissais les yeux.",
+  "Rassure-toi, personne ne voit ton écran. Sauf la personne derrière toi.",
+  "Tu peux faire semblant de regarder la robe, on te croit.",
+  "Le rapport détaillé de tes clics sera lu à voix haute le 12 décembre.",
+  "Tu reviens sur elle ? Tu avais « oublié un détail » ?",
+  "On a prévenu le jury : il y a un fan dans la salle.",
+  "Doucement sur le zoom, tu vas abîmer les pixels.",
+  "Le cochon ne dira rien. Contre une part de pizza.",
+  "Pose ce téléphone, ta raclette refroidit.",
+  "Tu as cliqué si vite que le cochon a eu peur.",
+  "C'est la troisième fois que tu passes devant elle « par hasard ».",
+  "Ta tête en ce moment ? Le cochon a tout vu. Il ne s'en remettra pas."
+];
+/* Le cochon compte combien de fois on ouvre la fiche de chaque Miss */
+const LS_VUES = 'pronosMF27-vues';
+function grille(cid){
+  let vues = lsGet(LS_VUES);
+  if (!vues || typeof vues !== 'object') vues = {};
+  const n = (Number(vues[cid]) || 0) + 1;
+  vues[cid] = n; lsSet(LS_VUES, vues);
+  const nom = missName(BY_ID[cid]);
+  let msg = '';
+  if (n === 3) msg = 'Ça fait 3 fois que tu ouvres la fiche de ' + nom + '. Le cochon a tout noté. 📝';
+  else if (n === 6) msg = '6 visites chez ' + nom + '… Le cochon commence à se poser des questions. 🤨';
+  else if (n === 10) msg = '10 fois ' + nom + ' ! À ce stade, ce n’est plus un prono, c’est un fan-club.';
+  else if (n > 10 && n % 10 === 0) msg = n + ' visites chez ' + nom + '. Le cochon a prévenu ta moitié. 📞';
+  if (!msg) return false;
+  bulle(msg); return true;
+}
+let blagueLast = -1, blagueTimer = 0;
+/* Tirage sans remise : toutes les blagues passent avant qu'une ne revienne (mémorisé sur le téléphone) */
+const LS_SAC = 'pronosMF27-sac';
+function blague(){
+  let sac = lsGet(LS_SAC);
+  if (!Array.isArray(sac)) sac = [];
+  sac = sac.filter(function(i){ return typeof i === 'number' && i >= 0 && i < BLAGUES.length; });
+  if (!sac.length) {
+    sac = BLAGUES.map(function(_, i){ return i; });
+    for (let k = sac.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); const t = sac[k]; sac[k] = sac[j]; sac[j] = t; }
+    if (sac.length > 1 && sac[sac.length - 1] === blagueLast) { const t = sac[0]; sac[0] = sac[sac.length - 1]; sac[sac.length - 1] = t; }
+  }
+  const i = sac.pop();
+  lsSet(LS_SAC, sac);
+  blagueLast = i;
+  bulle(BLAGUES[i]);
+}
+function bulle(txt){
+  let el = document.getElementById('blague');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'blague'; el.setAttribute('role', 'status');
+    el.addEventListener('click', function(){ el.classList.remove('show'); });
+    document.body.appendChild(el);
+  }
+  el.textContent = txt;
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  clearTimeout(blagueTimer); blagueTimer = setTimeout(function(){ el.classList.remove('show'); }, 4500);
+}
+function openCand(cid){
+  if (!BY_ID[cid]) return;
+  if (!grille(cid)) blague();
+  modalReturn = document.activeElement;
+  state.modal = cid; state.modalIdx = 0;
+  if (state.gallery[cid] === undefined) loadGallery(cid);
+  renderModal();
+  const m = $('#modal'); m.hidden = false;
+  const x = m.querySelector('.x-btn'); if (x) x.focus({preventScroll:true});
+}
+function closeModal(){
+  state.modal = null;
+  const m = $('#modal'); m.hidden = true; m.replaceChildren();
+  if (modalReturn && modalReturn.focus) { try { modalReturn.focus({preventScroll:true}); } catch(e){} }
+}
+function modalSlides(cid){
+  const gal = state.gallery[cid];
+  if (gal && gal.length) return gal.map(function(x){ return x.img; });
+  const main = photoSrc(cid);
+  return main ? [main] : [];
+}
+/* Âge (annoncé à l'élection régionale) et compte Instagram de chaque candidate */
+const CAND_AGE = {'alsace':24,'aquitaine':22,'auvergne':24,'bourgogne':23,'bretagne':20,'centre-val-de-loire':25,'champagne-ardenne':23,'corse':19,'cote-d-azur':19,'franche-comte':21,'guadeloupe':20,'guyane':23,'ile-de-france':23,'languedoc':29,'limousin':22,'lorraine':21,'martinique':24,'mayotte':24,'midi-pyrenees':23,'nord-pas-de-calais':18,'normandie':21,'nouvelle-caledonie':17,'pays-de-la-loire':23,'picardie':26,'poitou-charentes':37,'provence':27,'reunion':20,'rhone-alpes':23,'roussillon':22,'saint-martin':22,'tahiti':22};
+const CAND_IG = {'alsace':'chiarablazevic.off','aquitaine':'solene.videau','auvergne':'linaberthelier','bourgogne':'ilonaperrot.off','bretagne':'margot.ferrebernard','centre-val-de-loire':'justinebourrelier.off','champagne-ardenne':'celineleducoff','corse':'satinenomary','cote-d-azur':'may_haoues','franche-comte':'emmaninot.off','guadeloupe':'_juliadesiree_','guyane':'sandrajustineoff','ile-de-france':'camillaalash','languedoc':'candice.gauch','limousin':'elise_.escuriol','lorraine':'leanefromentoff','martinique':'maureenalycialm_off','mayotte':'emma.saidissouf','midi-pyrenees':'carlarachailoff','nord-pas-de-calais':'shanamendesoff','normandie':'paulinegourlez','nouvelle-caledonie':'lana_prost_','pays-de-la-loire':'maellehamonoff','picardie':'marievillezoff','poitou-charentes':'mandygoudal','provence':'ophelievitalbo','reunion':'laetitiaroguet_','roussillon':'juliettegauthier___','saint-martin':'naila.parotte_officiel','tahiti':'leiadiard_off'};
+function decorateModal(){
+  const box0 = document.getElementById('modal');
+  if (!box0 || box0.hidden || !state.modal) return;
+  const old = box0.querySelector('.cand-extra'); if (old) old.remove();
+  const id = state.modal, age = CAND_AGE[id], ig = CAND_IG[id];
+  const c = (typeof BY_ID !== 'undefined') ? BY_ID[id] : null;
+  const box = document.createElement('div'); box.className = 'cand-extra';
+  const a = document.createElement('a'); a.className = 'ig-link'; a.target = '_blank'; a.rel = 'noopener';
+  a.href = ig ? 'https://www.instagram.com/' + ig + '/' : 'https://www.instagram.com/explore/search/keyword/?q=' + encodeURIComponent(c ? c.name : '');
+  a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>';
+  a.append(ig ? 'Instagram @' + ig : 'Chercher sur Instagram');
+  box.append(a);
+  const anchor = box0.querySelector('.dots') || box0.querySelector('.car-wrap') || box0.querySelector('.sheet-head');
+  if (anchor) anchor.after(box); else (box0.querySelector('.sheet') || box0).append(box);
+}
+function renderModal(){
+  Promise.resolve().then(decorateModal);
+  const cid = state.modal; if (!cid) return;
+  const c = BY_ID[cid];
+  const m = $('#modal');
+  const slides = modalSlides(cid);
+  // Nombre de photos connu d'avance : flèches et points tout de suite, la galerie se remplit ensuite
+  const attendu = (!(state.gallery[cid] && state.gallery[cid].length) && state.photoCounts && state.photoCounts[cid]) || 0;
+  while (slides.length < Math.min(attendu, 8)) slides.push(null);
+  const n = slides.length;
+  if (state.modalIdx >= n) state.modalIdx = Math.max(0, n - 1);
+  const ro = isLocked() || state.readOnly;
+  const r = state.picks.indexOf(cid);
+  // Les photos déjà affichées sont reprises telles quelles : pas de clignotement quand la galerie arrive
+  const anciennes = {};
+  m.querySelectorAll('.slide img').forEach(function(x){ anciennes[x.getAttribute('src')] = x; });
+  function modalImg(src, alt){ const x = anciennes[src]; if (x) { delete anciennes[src]; x.alt = alt; return x; } return h('img', {src: src, alt: alt}); }
+
+  const car = h('div', {class:'car', 'aria-label':'Photos de ' + c.name},
+    n ? slides.map(function(src, i){ return src ? h('div', {class:'slide'}, modalImg(src, c.name + ', photo ' + (i+1) + ' sur ' + n)) : h('div', {class:'slide slide-wait'}, h('span', {class:'slide-pig', text:'🐷'})); })
+      : h('div', {class:'slide'}, avatar(c, 'xl')));
+  const dots = h('div', {class:'dots', 'aria-hidden':'true'}, n > 1 ? slides.map(function(_, i){ return h('i', {class: i === state.modalIdx ? 'on' : null}); }) : null);
+  const count = n > 1 ? h('span', {class:'car-count', text:(state.modalIdx + 1) + ' / ' + n}) : null;
+  function go(i){ i = Math.max(0, Math.min(n - 1, i)); car.scrollTo({left:i * car.clientWidth, behavior:'smooth'}); }
+  car.addEventListener('scroll', function(){
+    const i = Math.round(car.scrollLeft / Math.max(1, car.clientWidth));
+    if (i !== state.modalIdx && i >= 0 && i < n) {
+      state.modalIdx = i;
+      Array.prototype.forEach.call(dots.children, function(d, k){ d.className = k === i ? 'on' : ''; });
+      if (count) count.textContent = (i + 1) + ' / ' + n;
+    }
+  }, {passive:true});
+
+  const loading = state.galLoading[cid] && !(state.gallery[cid] && state.gallery[cid].length);
+  let note = null;
+  if (loading && n) note = 'Chargement des autres photos…';
+  else if (loading) note = 'Chargement des photos…';
+  else if (!n) note = 'Pas encore de photo pour cette candidate.';
+  else if (n > 1) note = 'Fais glisser pour voir les ' + n + ' photos.';
+
+  let actions = null;
+  if (!ro) {
+    if (r !== -1) actions = h('div', {style:'display:flex;flex-direction:column;gap:8px'},
+      h('p', {class:'sheet-note', text:'Déjà choisie en ' + SLOTS[r].label + '.'}),
+      h('button', {class:'btn line', type:'button', onclick:function(){ closeModal(); pick(cid); }}, 'Retirer de mon podium'));
+    else actions = h('button', {class:'btn gold', type:'button', onclick:function(){ closeModal(); pick(cid); }},
+      'Choisir comme ' + SLOTS[state.active].label);
+  }
+
+  const sheet = h('div', {class:'sheet', role:'dialog', 'aria-modal':'true', 'aria-labelledby':'modal-title'},
+    h('div', {class:'sheet-head'},
+      h('h3', {id:'modal-title'}, c.name, h('small', {text:'Miss ' + c.region + (c.om ? ' · Outre-mer' : '')})),
+      h('button', {class:'x-btn', type:'button', 'aria-label':'Fermer', onclick:closeModal}, '×')),
+    h('div', {class:'car-wrap'}, car, count,
+      n > 1 ? h('button', {class:'car-nav prev', type:'button', 'aria-label':'Photo précédente', onclick:function(){ go(state.modalIdx - 1); }}, '‹') : null,
+      n > 1 ? h('button', {class:'car-nav next', type:'button', 'aria-label':'Photo suivante', onclick:function(){ go(state.modalIdx + 1); }}, '›') : null),
+    dots,
+    note ? h('p', {class:'sheet-note', text:note}) : null,
+    actions
+  );
+  // Fiche déjà ouverte : on la met à jour sans rejouer l'animation d'ouverture
+  if (m.firstElementChild) sheet.classList.add('sans-anim');
+  m.replaceChildren(sheet);
+  const idx = state.modalIdx;
+  if (idx) requestAnimationFrame(function(){ car.scrollLeft = idx * car.clientWidth; });
+}
+
+/* ---------- Onglets ---------- */
+function setTab(t){
+  const fxChg = state.tab !== t;
+  state.tab = t;
+  const sbar = document.querySelector('.savebar'); if (sbar) sbar.hidden = t !== 'prono' && t !== 'bonus';
+  ['prono','bonus','trend','friends'].forEach(function(k){
+    $('#view-' + k).hidden = k !== t;
+    $('#tab-' + k).setAttribute('aria-selected', String(k === t));
+  });
+  $('#stage').scrollTop = 0;
+  placerPill(t);
+  // La cascade ne se joue que quand on touche un onglet (pas lors d'un changement automatique)
+  if (fxChg && Date.now() - (state.fxClic || 0) < 500) fxEntree($('#view-' + t));
+}
+
+/* ---------- Effets visuels (inspirés de l'appli du Club 41) ---------- */
+const FX_T0 = Date.now();
+let splashFini = false, tickSig = '';
+function fxReduit(){ try { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+/* Écran d'ouverture : la pièce au cochon tourne, le titre monte, puis « Bonsoir … 👋 » */
+function splashInit(){
+  const sp = document.getElementById('splash'); if (!sp) return;
+  let deja = false;
+  try { deja = sessionStorage.getItem('pronosMF27-splash') === '1'; sessionStorage.setItem('pronosMF27-splash', '1'); } catch (e) {}
+  if (fxReduit() || deja) { sp.remove(); splashFini = true; return; }
+  const logo = document.querySelector('header.top .emblem');
+  sp.querySelectorAll('.sp-face').forEach(function(f){ if (logo) { const c = logo.cloneNode(true); c.removeAttribute('class'); f.append(c); } });
+  sp.addEventListener('click', function(){ splashPartir(0); });
+  setTimeout(function(){ splashPartir(0); }, 9000);
+}
+function splashFin(){
+  if (splashFini) return;
+  splashFini = true;
+  const sp = document.getElementById('splash'); if (!sp) return;
+  const ss = sp.querySelector('.sp-ss');
+  const ps = state.saved && state.saved.pseudo;
+  let tenir = 0;
+  if (ss && ps) {
+    const hh = new Date().getHours();
+    ss.textContent = (hh >= 18 || hh < 5 ? 'Bonsoir ' : 'Bonjour ') + ps;
+    tenir = 1300;
+  }
+  splashPartir(Math.max(tenir, 2400 - (Date.now() - FX_T0)));
+}
+function splashPartir(d){
+  const sp = document.getElementById('splash'); if (!sp || sp._part) return;
+  sp._part = true; splashFini = true;
+  setTimeout(function(){
+    sp.classList.add('out');
+    fxEntree(document.getElementById('view-' + (state.tab || 'prono')), true);
+    setTimeout(function(){ sp.remove(); }, 620);
+  }, d);
+}
+
+/* Les blocs visibles d'un onglet arrivent en cascade (animation légère, sans attendre le défilement) */
+function fxBlocs(v){
+  const out = [], listes = '.cards, .board, .fun-list', vh = window.innerHeight;
+  const vu = function(e){ if (!e.offsetHeight) return false; const r = e.getBoundingClientRect(); return r.top < vh && r.bottom > 0; };
+  Array.prototype.forEach.call(v.children, function(e){
+    if (out.length >= 12 || e.id === 'grid' || e.matches('.stand') || e.querySelector('.stand') || !vu(e)) return;
+    if (e.matches(listes)) Array.prototype.forEach.call(e.children, function(x){ if (out.length < 12 && vu(x)) out.push(x); });
+    else out.push(e);
+  });
+  return out;
+}
+function fxEntree(v, force){
+  if (!v || v.hidden || fxReduit() || (document.getElementById('splash') && !force)) return;
+  v.classList.remove('entree');
+  let k = 0;
+  v.querySelectorAll('.bar span').forEach(function(s){ s.style.animationDelay = Math.min(1.2, .2 + (k++) * .08).toFixed(2) + 's'; });
+  const els = fxBlocs(v);
+  els.forEach(function(e){ e.classList.remove('rva'); });
+  void v.offsetWidth;
+  v.classList.add('entree');
+  clearTimeout(v._fxT); v._fxT = setTimeout(function(){ v.classList.remove('entree'); }, 3400);
+  els.forEach(function(e, n){
+    e.style.animationDelay = (n * 60) + 'ms';
+    e.classList.add('rva');
+    clearTimeout(e._fxT);
+    e._fxT = setTimeout(function(){ e.classList.remove('rva'); e.style.animationDelay = ''; }, n * 60 + 700);
+  });
+  v.querySelectorAll('.score').forEach(fxCompter);
+}
+/* Les scores défilent jusqu'à leur valeur */
+function fxCompter(el){
+  const m = /^(\d+)(.*)$/.exec(el.textContent.trim()); if (!m) return;
+  const v = Number(m[1]), suite = m[2]; if (!v) return;
+  el.textContent = '0' + suite;
+  setTimeout(function(){
+    const t0 = performance.now();
+    function pas(t){ const q = Math.min(1, (t - t0) / 1200), e2 = 1 - Math.pow(1 - q, 3); el.textContent = (q < 1 ? Math.round(v * e2) : v) + suite; if (q < 1) requestAnimationFrame(pas); }
+    requestAnimationFrame(pas);
+  }, 300);
+}
+
+/* Bandeau d'infos qui défile sous l'en-tête */
+function renderTicker(){
+  const box = document.getElementById('ticker'); if (!box) return;
+  const list = state.pronos || [], c = state.config || {};
+  if (!state.uid || !list.length) { box.hidden = true; tickSig = ''; return; }
+  const it = [];
+  it.push('🐷 ' + list.length + (list.length > 1 ? ' joueurs dans la course' : ' joueur dans la course'));
+  try { const t = tally(list)[0]; if (t && BY_ID[t.id]) it.push('🔥 ' + missName(BY_ID[t.id]) + ' en tête des pronos'); } catch (e) {}
+  list.slice().sort(function(a, b){ return (b.updatedAt || 0) - (a.updatedAt || 0); }).slice(0, 5).forEach(function(p){ if (p.pseudo) it.push('🗳️ ' + p.pseudo + ' a validé son prono'); });
+  try {
+    const b = computeBadges(list);
+    list.forEach(function(p){ if ((b[p.id] || []).indexOf('chauvin') !== -1) it.push('📣 ' + p.pseudo + ' vote pour sa région'); });
+  } catch (e) {}
+  const open = (c.tribunal || []).filter(function(m){ return m && m.open; })[0];
+  if (open && open.t) it.push('⚖️ Tribunal des robes : ' + open.t);
+  if (c.result && c.result[0] && BY_ID[c.result[0]]) it.push('👑 ' + missName(BY_ID[c.result[0]]) + ' est Miss France 2027 !');
+  else if ((c.top15 && c.top15.length) || (c.top5 && c.top5.length)) {
+    let morts = 0; try { morts = list.filter(function(p){ return eliminated(p); }).length; } catch (e) {}
+    if (morts) it.push('✂️ ' + morts + (morts > 1 ? ' joueurs ont déjà perdu leur Miss France' : ' joueur a déjà perdu sa Miss France'));
+  }
+  if (!c.result && !isLocked()) {
+    const mn = Math.max(0, Math.round((DEADLINE - Date.now()) / 60000));
+    if (mn < 1440) it.push('⏳ Clôture des pronos dans ' + (mn >= 60 ? Math.floor(mn / 60) + ' h ' + String(mn % 60).padStart(2, '0') : mn + ' min'));
+  }
+  const sig = it.join('|');
+  if (sig === tickSig) return;
+  tickSig = sig;
+  const tr = h('div', {class:'tr'});
+  [0, 1].forEach(function(){ it.forEach(function(t){ tr.append(h('span', {text:t}), h('i', {text:'•'})); }); });
+  tr.style.setProperty('--d', Math.max(22, it.length * 6) + 's');
+  box.replaceChildren(tr);
+  box.hidden = false;
+}
+
+/* Pastille qui glisse sous l'onglet actif */
+function placerPill(t){
+  const nav = document.querySelector('.tabs'); if (!nav) return;
+  const i = ['prono', 'bonus', 'trend', 'friends'].indexOf(t);
+  if (i !== -1) { nav.style.setProperty('--ti', String(i)); nav.classList.add('pl'); }
+}
+/* Grille des candidates : chaque carte arrive en douceur la première fois qu'elle apparaît à l'écran */
+const fxCartesVues = {};
+let fxGrilleIO = null;
+function fxCleCarte(t){ return String(t.getAttribute('aria-label') || '').split(', choisie')[0]; }
+function fxMontrer(t, d){
+  t.classList.remove('gw');
+  t.style.animationDelay = d + 'ms';
+  t.classList.add('rva');
+  setTimeout(function(){ t.classList.remove('rva'); t.style.animationDelay = ''; }, d + 650);
+}
+function fxGrille(){
+  const g = document.getElementById('grid'); if (!g || fxReduit()) return;
+  const st = document.getElementById('stage');
+  if (!fxGrilleIO && 'IntersectionObserver' in window) {
+    fxGrilleIO = new IntersectionObserver(function(es){
+      let n = 0;
+      es.forEach(function(x){
+        if (!x.isIntersecting) return;
+        fxGrilleIO.unobserve(x.target);
+        fxCartesVues[fxCleCarte(x.target)] = 1;
+        fxMontrer(x.target, Math.min(n++, 3) * 70);
+      });
+    }, {root: st, rootMargin: '0px 0px -20px 0px'});
+  }
+  if (!fxGrilleIO) return;
+  const vp = document.getElementById('view-prono');
+  const visibleVue = vp && !vp.hidden && !document.getElementById('splash');
+  const bas = st ? st.getBoundingClientRect().bottom : window.innerHeight;
+  let n = 0;
+  Array.prototype.forEach.call(g.children, function(t){
+    const k = fxCleCarte(t);
+    if (!k || fxCartesVues[k]) return;
+    const r = t.getBoundingClientRect();
+    if (visibleVue && r.top < bas && r.bottom > 0) { fxCartesVues[k] = 1; fxMontrer(t, Math.min(n++, 6) * 60); return; }
+    t.classList.add('gw');
+    fxGrilleIO.observe(t);
+  });
+}
+(function(){
+  const g = document.getElementById('grid');
+  if (!g || !('MutationObserver' in window)) return;
+  new MutationObserver(function(){ fxGrille(); }).observe(g, {childList: true});
+  // Filet de sécurité : une carte encore cachée alors qu'elle est (ou a été) à l'écran s'affiche
+  const st = document.getElementById('stage'); let t = null;
+  if (st) st.addEventListener('scroll', function(){
+    clearTimeout(t);
+    t = setTimeout(function(){
+      const b = st.getBoundingClientRect();
+      g.querySelectorAll('.gw').forEach(function(x){
+        const r = x.getBoundingClientRect();
+        if (r.top < b.bottom - 10) { try { fxGrilleIO.unobserve(x); } catch (e) {} fxCartesVues[fxCleCarte(x)] = 1; fxMontrer(x, 0); }
+      });
+    }, 250);
+  }, {passive: true});
+})();
+
+function renderAll(){
+  // Un écran redessiné ne rejoue pas l'animation d'arrivée (sinon le podium clignote)
+  document.querySelectorAll('.view.entree').forEach(function(v){ v.classList.remove('entree'); });
+  renderPill(); renderNotice(); renderPhotosLink(); renderPodium(false); renderExtras(); renderGrid(); renderSaveBar();
+  renderTrend(); renderFriends(); renderIdent(); renderTicker();
+}
+
+/* ---------- Échanges avec Google Apps Script ---------- */
+function api(fn){
+  const args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function(resolve, reject){
+    const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+    runner[fn].apply(runner, args);
+  });
+}
+const LS_ID = 'pronosMF27-id2', LS_ADMIN = 'pronosMF27-admin';
+const LS_CODE = 'pronosMF27-code';
+function isGated(){
+  const known = !!(state.uid && state.code);
+  return !known && !(state.authMode === 'signup' && state.signupGo);
+}
+function applyGate(){
+  const g = isGated();
+  const app = document.querySelector('.app');
+  if (app) app.classList.toggle('gated', g);
+  const nx = document.getElementById('signup-next'); if (nx) nx.hidden = !g;
+  const nt = document.getElementById('signup-note'); if (nt) nt.hidden = !g;
+  const vp = document.getElementById('view-prono');
+  if (g && vp && vp.hidden) setTab('prono');
+}
+function signupNext(){
+  const pseudo = document.getElementById('pseudo').value.trim();
+  const pin = document.getElementById('pin').value.trim();
+  if (!pseudo) { toast('Choisis ton pseudo.'); return; }
+  if (!/^\d{4}$/.test(pin)) { toast('Choisis ton code secret à 4 chiffres.'); return; }
+  if (!state.isOwner && !document.querySelector('#me-av img')) { toast('Prends ton selfie pour continuer.'); return; }
+  state.signupGo = true;
+  renderAll();
+  window.scrollTo(0, 0);
+}
+document.getElementById('to-login').addEventListener('click', function(){ state.signupGo = false; });
+function renderIdent(){
+  applyGate();
+  const rg = $('#region');
+  if (rg) {
+    // La région se choisit à l'inscription puis ne change plus (sauf pour l'organisateur)
+    const lockReg = !!(state.saved && state.saved.region) && !state.isOwner;
+    if (document.activeElement !== rg) rg.value = lockReg ? state.saved.region : (state.region || '');
+    rg.disabled = isLocked() || !!state.readOnly || lockReg;
+    rg.classList.toggle('locked', lockReg);
+    rg.previousElementSibling.textContent = lockReg ? 'Ta région de cœur 🍷' : (state.saved ? 'Ta région de cœur (pour le badge du chauvin 🍷) : attention, elle ne pourra plus être changée' : 'Ta région de cœur (pour le badge du chauvin 🍷)');
+  }
+  const known = !!(state.uid && state.code);
+  const mode = known ? 'me' : state.authMode;
+  $('#login').hidden = mode !== 'login';
+  $('#to-signup').hidden = mode !== 'login';
+  $('#signup').hidden = mode === 'login';
+  $('#signup').classList.toggle('signup', mode === 'signup');
+  $('#signup-title').hidden = mode !== 'signup';
+  $('#pin-field').hidden = mode !== 'signup';
+  $('#to-login').hidden = mode !== 'signup';
+  // Une fois connecté, le pseudo est figé (l'organisateur peut toujours le changer)
+  const lockName = mode === 'me' && !!state.saved && !state.isOwner;
+  const ps = $('#pseudo');
+  ps.readOnly = lockName;
+  ps.classList.toggle('locked', lockName);
+  if (lockName && ps.value !== state.saved.pseudo) { ps.value = state.saved.pseudo; state.pseudo = state.saved.pseudo; }
+  ps.previousElementSibling.textContent = lockName ? 'Ton pseudo' : 'Ton pseudo de la soirée (visible par tes amis)';
+  const w = $('#who-line');
+  if (known && state.saved) {
+    w.hidden = false;
+    w.replaceChildren(
+      isPending() ? h('span', {class:'wait-tag', text:'En attente de validation · '}) : '',
+      h('button', {class:'linkbtn', type:'button', onclick:logout}, 'Ce n’est pas moi'));
+  } else w.hidden = true;
+  renderMe();
+}
+function renderMe(){
+  const btn = $('#me-av'), act = $('#me-actions');
+  const src = myAvatarSrc();
+  const ro = isLocked() || state.readOnly;
+  btn.disabled = ro || state.avatarBusy;
+  btn.classList.toggle('has-photo', !!src);
+  if (src) btn.replaceChildren(h('img', {src:src, alt:''}));
+  else btn.replaceChildren(state.avatarBusy ? '…' : h('span', null, h('b', null, '+'), 'Photo'));
+  if (ro) { act.replaceChildren(); act.hidden = true; return; }
+  act.hidden = false;
+  const pending = state.avatarDraft !== undefined && !!state.saved;
+  if (src) act.replaceChildren.apply(act, [
+    h('button', {class:'linkbtn', type:'button', onclick:pickAvatar}, photoLibre() ? 'Changer ma photo (album ou appareil)' : 'Reprendre un selfie'),
+    pending ? h('span', {text:'À enregistrer avec ton prono'}) : null].filter(Boolean));
+  else act.replaceChildren(h('span', {text:'Touche le rond pour prendre ton selfie : il est obligatoire pour voter et s’affiche à côté de ton pseudo.'}));
+}
+/* L'organisateur (et son propre profil Chocolatine) peut choisir une photo de l'album */
+function photoLibre(){
+  const ps = state.saved && state.saved.pseudo ? String(state.saved.pseudo).trim().toLowerCase() : '';
+  return !!state.isOwner || ps === 'chocolatine';
+}
+function pickAvatar(){
+  if (btnLocked()) return;
+  const f = $('#me-file');
+  // Organisateur : choix libre dans l'album ; joueurs : selfie avec la caméra avant
+  if (photoLibre()) f.removeAttribute('capture'); else f.setAttribute('capture', 'user');
+  f.click();
+}
+function btnLocked(){ return isLocked() || state.readOnly || state.avatarBusy; }
+/* Réduit la photo en carré de 192 px (moins de 18 000 caractères) */
+function shrinkAvatar(blob){
+  return new Promise(function(resolve, reject){
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = function(){
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      const sx = (img.naturalWidth - side) / 2, sy = (img.naturalHeight - side) / 2.6;
+      let size = 192, out = '';
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const cv = document.createElement('canvas'); cv.width = size; cv.height = size;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#fff5fa'; ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(img, sx, Math.max(0, sy), side, side, 0, 0, size, size);
+        let q = 0.82; out = cv.toDataURL('image/jpeg', q);
+        while (out.length > 18000 && q > 0.45) { q -= 0.08; out = cv.toDataURL('image/jpeg', q); }
+        if (out.length <= 18000) break;
+        size = Math.round(size * 0.8);
+      }
+      URL.revokeObjectURL(url);
+      if (out.length > 18000 || !DATA_URL_RE.test(out)) { reject({code:'decode'}); return; }
+      resolve(out);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject({code:'decode'}); };
+    img.src = url;
+  });
+}
+function onAvatarFile(e){
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  state.avatarBusy = true; renderMe();
+  shrinkAvatar(f).then(function(data){
+    state.avatarDraft = data; markDirty();
+    if (state.saved) toast('Photo prête : touche « Mettre à jour mon prono » pour l’enregistrer.');
+  }, function(){ toast('Format non lu. Utilise une photo JPG ou PNG.'); })
+  .then(function(){ state.avatarBusy = false; renderIdent(); });
+}
+function logout(){
+  state.signupGo = false;
+  state.uid = null; state.code = ''; state.pin = ''; state.saved = null; state.dirty = false; state.avatarDraft = undefined;
+  state.picks = [null,null,null]; state.comments = ['','','']; state.pseudo = ''; state.active = 0;
+  $('#pseudo').value = ''; $('#pin').value = ''; state.authMode = 'login';
+  lsDel(LS_ID); lsDel(LS_CODE); lsDel(LS_DRAFT); state.region = ''; state.confiance = 0; state.bonus = null;
+  state.pronos = []; state.pendingList = []; state.avatarData = {}; state.avatarsV = -1;
+  podiumSig = ''; renderAll();
+}
+function login(){
+  const pseudo = $('#login-pseudo').value.trim();
+  const code = $('#login-pin').value.trim();
+  if (!pseudo || !/^\d{4}$/.test(code)) { toast('Indique ton pseudo et ton code à 4 chiffres.'); return; }
+  const btn = $('#login-go'); btn.disabled = true;
+  api('loginPronos', pseudo, code).then(function(id){
+    state.uid = id; state.code = code; state.pin = '';
+    lsSet(LS_ID, id); lsSet(LS_CODE, code);
+    state.dirty = false; lsDel(LS_DRAFT); state.pseudo = ''; state.avatarDraft = undefined; $('#login-pin').value = '';
+    toast('Re-bonjour ' + pseudo + ' !');
+    return refresh();
+  }, function(){ toast('Pseudo ou code incorrect.'); }).then(function(){ btn.disabled = false; });
+}
+function asDoc(o){ return {id: String(o && o.id || ''), data: function(){ return o; }}; }
+function applyState(st){
+  if (!st || typeof st !== 'object') return;
+  state.loading = false; state.netNote = '';
+  const list = Array.isArray(st.pronos) ? st.pronos : [];
+  state.pronos = list.map(function(o){ return cleanDoc(asDoc(o)); }).filter(Boolean);
+  let mine = state.pronos.filter(function(p){ return p.id === state.uid; })[0] || null;
+  if (!mine && st.mine && st.mine.id === state.uid) {
+    mine = cleanDoc(asDoc(st.mine));
+    if (mine) mine.pending = true;
+  }
+  state.saved = mine;
+  state.pendingList = Array.isArray(st.pending) ? st.pending.map(function(o){ return cleanDoc(asDoc(o)); }).filter(Boolean) : [];
+  if (mine && !state.dirty) {
+    state.picks = mine.picks.slice(); state.comments = mine.comments.slice(); state.region = mine.region || ''; state.confiance = mine.confiance || 0; state.bonus = (mine.bonus || ['', '', '']).slice();
+    if (!state.pseudo) { state.pseudo = mine.pseudo; $('#pseudo').value = mine.pseudo; }
+    state.active = firstEmpty();
+  }
+  const c = st.config || {};
+  state.config = {
+    locked: typeof c.locked === 'boolean' ? c.locked : null,
+    result: (Array.isArray(c.result) && c.result.length === 3 && c.result.every(function(x){ return typeof x === 'string' && BY_ID[x]; })) ? c.result.slice() : null,
+    photosUrl: safeUrl(c.photosUrl),
+    top15: (Array.isArray(c.top15) && c.top15.length === 15) ? c.top15.filter(function(x){ return BY_ID[x]; }) : null,
+    top5: (Array.isArray(c.top5) && c.top5.length === 5) ? c.top5.filter(function(x){ return BY_ID[x]; }) : null,
+    bonus: (Array.isArray(c.bonus) && c.bonus.length === 3) ? c.bonus.map(String) : null,
+    links: Array.isArray(c.links) ? c.links.filter(function(x){ return x && typeof x.t === 'string' && /^https:\/\//.test(String(x.u || '')); }) : null,
+    tribunal: Array.isArray(c.tribunal) ? c.tribunal.filter(function(x){ return x && x.id && x.t; }) : null
+  };
+  state.tribunal = (st.tribunal && typeof st.tribunal === 'object') ? st.tribunal : (state.tribunal || {});
+  state.reactions = (st.reactions && typeof st.reactions === 'object') ? st.reactions : {};
+  if (typeof st.photosV === 'number' && st.photosV !== state.photosV) {
+    const first = state.photosV === -1;
+    state.photosV = st.photosV; if (state.photoDataV !== st.photosV || !state.photoCounts) loadPhotos();
+    if (!first) { state.gallery = {}; if (state.modal) loadGallery(state.modal); if (state.phOpen) loadGallery(state.phOpen); }
+  }
+  if (typeof st.avatarsV === 'number' && st.avatarsV !== state.avatarsV) { state.avatarsV = st.avatarsV; loadAvatars(); }
+  renderAll();
+  finBoot();
+  ongletAuto();
+}
+function authOpts(){ return {uid: state.uid || '', code: state.code || '', admin: state.isOwner ? state.adminCode : ''}; }
+function loadAvatars(){
+  api('getAvatars', authOpts()).then(function(map){
+    const data = {};
+    if (map && typeof map === 'object') Object.keys(map).forEach(function(k){
+      const v = map[k];
+      if (typeof v === 'string' && v.length < 30000 && DATA_URL_RE.test(v)) data[k] = v;
+    });
+    state.avatarData = data; renderAll();
+  }, function(){});
+}
+/* Photos des candidates : gardées en mémoire sur le téléphone pour s'afficher dès l'ouverture */
+const LS_PHOTOS = 'pronosMF27-photos';
+function photosPropres(map){
+  const data = {};
+  if (map && typeof map === 'object') Object.keys(map).forEach(function(k){
+    const v = map[k];
+    if (BY_ID[k] && typeof v === 'string' && v.length < 60000 && DATA_URL_RE.test(v)) data[k] = v;
+  });
+  return data;
+}
+function photosCacheUse(c){
+  if (!c || typeof c.v !== 'number' || !c.d || typeof c.d !== 'object' || state.photoDataV != null) return false;
+  const data = photosPropres(c.d);
+  if (!Object.keys(data).length) return false;
+  state.photoData = data; state.photoDataV = c.v; state.photosVer++;
+  if (c.n && typeof c.n === 'object') state.photoCounts = comptesPropres(c.n);
+  return true;
+}
+function comptesPropres(c){
+  const out = {};
+  if (c && typeof c === 'object') Object.keys(c).forEach(function(k){ const n = Number(c[k]); if (BY_ID[k] && n > 0 && n < 50) out[k] = Math.floor(n); });
+  return out;
+}
+function photosCacheSave(v, data){
+  try { localStorage.setItem(LS_PHOTOS, JSON.stringify({v: v, d: data, n: state.photoCounts || null})); } catch (e) {}
+  if (inHome() === false) return;
+  HOME_ORIGINS.forEach(function(o){ try { window.top.postMessage({pronos: 1, op: 'photos', v: v, d: data, n: state.photoCounts || null}, o); } catch (e) {} });
+}
+/* Une photo déjà affichée est réutilisée telle quelle quand l'écran se redessine :
+   pas de nouvelle image à décoder, donc pas de clignotement */
+const IMG_POOL = {};
+function photoImg(src){
+  const pool = IMG_POOL[src] || (IMG_POOL[src] = []);
+  for (let i = 0; i < pool.length; i++) {
+    const x = pool[i];
+    if (!x.isConnected && !x._pris) { x._pris = true; Promise.resolve().then(function(){ x._pris = false; }); return x; }
+  }
+  const img = h('img', {src: src, alt: ''});
+  if (pool.length < 24) { pool.push(img); img._pris = true; Promise.resolve().then(function(){ img._pris = false; }); }
+  return img;
+}
+function loadPhotos(){
+  if (state.phLoading) { state.phAgain = true; return; }
+  state.phLoading = true;
+  api('getPhotosV').then(function(r){
+    if (!r || typeof r !== 'object' || typeof r.v !== 'number') return;
+    const data = photosPropres(r.photos);
+    state.photoData = data; state.photoDataV = r.v; state.photosVer++;
+    state.photoCounts = comptesPropres(r.counts);
+    photosCacheSave(r.v, data);
+    renderAll();
+  }, function(){}).then(function(){
+    state.phLoading = false;
+    if (state.phAgain) { state.phAgain = false; if (state.photosV !== -1 && state.photoDataV !== state.photosV) loadPhotos(); }
+  });
+}
+function refresh(){
+  const opts = authOpts();
+  return api('getState', opts).then(function(st){
+    // Compte inconnu ou code périmé sur ce téléphone : on repasse par l'écran de connexion
+    if (st && st.auth === false && opts.uid && opts.uid === state.uid) {
+      state.uid = null; state.code = ''; state.saved = null;
+      lsDel(LS_ID); lsDel(LS_CODE);
+    }
+    applyState(st);
+  }, function(){
+    state.loading = false;
+    state.netNote = state.pronos.length ? 'Les pronos affichés ne sont peut-être pas à jour.' : 'Impossible de joindre les pronos pour l’instant. Vérifie ta connexion.';
+    renderAll();
+  });
+}
+
+/* ---------- Enregistrement ---------- */
+function save(){
+  if (!state.api || state.saving) return;
+  state.saving = true; renderSaveBar();
+  const code = state.code || state.pin;
+  const doc = {
+    id: state.uid || '',
+    code: code,
+    pseudo: state.pseudo.trim().slice(0,30),
+    picks: state.picks.map(function(x){ return x || ''; }),
+    comments: state.comments.map(function(c, i){ return state.picks[i] ? String(c || '').trim().slice(0,280) : ''; })
+  };
+  if (state.avatarDraft !== undefined) doc.avatar = state.avatarDraft;
+  if (typeof state.region === 'string') doc.region = state.region;
+  if (state.confiance) doc.confiance = state.confiance;
+  if (Array.isArray(state.bonus)) doc.bonus = state.bonus.slice();
+  if (!state.uid && !state.isOwner && !state.region) {
+    state.saving = false; renderSaveBar();
+    toast('Choisis ta région de cœur (pour le badge du chauvin 🍷).');
+    const rg = $('#region'); if (rg) { goTo(rg); rg.focus(); }
+    return;
+  }
+  if (state.isOwner && state.adminCode) doc.admin = state.adminCode;
+  api('savePronos', doc).then(function(res){
+    state.uid = res.id; state.code = code; state.pin = '';
+    if (doc.avatar !== undefined) {
+      if (doc.avatar) state.avatarData[res.id] = doc.avatar; else delete state.avatarData[res.id];
+      state.avatarDraft = undefined;
+    }
+    lsSet(LS_ID, res.id); lsSet(LS_CODE, code);
+    state.dirty = false; lsDel(LS_DRAFT);
+    state.saving = false;
+    applyState(res.state);
+    toast(isPending() ? 'Prono envoyé ! Il sera visible après validation par l’organisateur.' : 'Prono enregistré !');
+    setTab('trend');
+    fete(isPending());
+  }, function(e){
+    state.saving = false;
+    const m = String(e && e.message || '');
+    if (m.indexOf('PSEUDO_PRIS') !== -1) toast('Ce pseudo est déjà pris. Si c’est toi, utilise « Retrouve-le ici » avec ton code.');
+    else if (m.indexOf('CODE') !== -1) toast('Code secret incorrect pour ce prono.');
+    else if (m.indexOf('PHOTO') !== -1) toast('Prends ton selfie pour valider ton prono.');
+    else if (m.indexOf('IMAGE') !== -1) toast('Cette photo n’a pas pu être enregistrée. Essaie une autre photo.');
+    else toast(m.indexOf('CLOS') !== -1 ? 'Les pronos sont clos.' : 'L’enregistrement a échoué. Réessaie dans un instant.');
+    renderAll();
+  });
+}
+
+/* ---------- Connexion ---------- */
+/* Écran d'attente au démarrage (évite d'apercevoir la page de connexion) */
+function finBoot(){ const a = document.querySelector('.app'); if (a) a.classList.remove('booting'); splashFin(); }
+function connect(){
+  if (typeof google === 'undefined' || !google.script || !google.script.run) {
+    state.connecting = false; state.noDb = true; state.loading = false; renderAll(); finBoot(); return;
+  }
+  state.api = true;
+  if (state.photoDataV == null) loadPhotos();
+  const sid = lsGet(LS_ID), scode = lsGet(LS_CODE);
+  if (typeof sid === 'string' && /^[a-z0-9-]{12,64}$/.test(sid) && typeof scode === 'string' && /^\d{4}$/.test(scode)) { state.uid = sid; state.code = scode; }
+  // Pas de compte mémorisé : on montre tout de suite la connexion ; sinon l'écran d'attente reste jusqu'aux données
+  if (!state.uid) finBoot();
+  setTimeout(finBoot, 12000);
+  const code = lsGet(LS_ADMIN);
+  if (typeof code === 'string' && code) {
+    api('checkCode', code).then(function(ok){ if (ok) { state.adminCode = code; state.isOwner = true; renderAll(); refresh(); } else lsDel(LS_ADMIN); }, function(){});
+  }
+  const timer = setTimeout(function(){
+    if (state.loading) { state.loading = false; state.netNote = 'Impossible de joindre les pronos pour l’instant. Vérifie ta connexion.'; renderAll(); }
+  }, 12000);
+  refresh().then(function(){ clearTimeout(timer); state.connecting = false; renderAll(); });
+  setInterval(function(){ if (!document.hidden && !state.saving && !saisieEnCours()) refresh(); }, 20000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) refresh(); });
+}
+
+/* ---------- Démarrage ---------- */
+loadDraft();
+if (state.pseudo) state.authMode = 'signup';
+$('#pseudo').value = state.pseudo;
+$('#pseudo').addEventListener('input', function(e){ state.pseudo = e.target.value; markDirty(); });
+$('#q').addEventListener('input', function(e){ state.filter = e.target.value; renderGrid(); });
+$('#save').addEventListener('click', function(){ if ($('#save').type !== 'submit') save(); });
+$('#signup').addEventListener('submit', function(e){ e.preventDefault(); if (isGated()) { signupNext(); return; } if (!$('#save').disabled) save(); });
+$('#pin').addEventListener('input', function(e){ e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); state.pin = e.target.value; renderSaveBar(); });
+$('#login-pin').addEventListener('input', function(e){ e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
+$('#to-signup').addEventListener('click', function(){ state.authMode = 'signup'; renderAll(); $('#pseudo').focus(); });
+$('#to-login').addEventListener('click', function(){ state.authMode = 'login'; renderAll(); $('#login-pseudo').focus(); });
+$('#login').addEventListener('submit', function(e){ e.preventDefault(); login(); });
+$('#me-av').addEventListener('click', pickAvatar);
+$('#modal').addEventListener('click', function(e){ if (e.target === e.currentTarget) closeModal(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && state.modal) closeModal(); });
+$('#me-file').addEventListener('change', onAvatarFile);
+document.querySelectorAll('.tab').forEach(function(b){ b.addEventListener('click', function(){ state.fxClic = Date.now(); setTab(b.getAttribute('data-tab')); }); });
+document.addEventListener('touchend', unlockAudio, {passive:true});
+document.addEventListener('click', unlockAudio);
+$('#pill').addEventListener('click', function(){
+  if (!$('#pill').classList.contains('alarm')) return;
+  alarmOn = !alarmOn; renderPill(); toast(alarmOn ? 'Alarme réactivée' : 'Alarme coupée');
+});
+(function(){
+  const rg = $('#region'); if (!rg) return;
+  CANDIDATES.slice().sort(function(a, b){ return a.region.localeCompare(b.region, 'fr'); }).forEach(function(c){ rg.append(h('option', {value:c.id}, c.region)); });
+  rg.addEventListener('change', function(){ if (state.saved && state.saved.region && !state.isOwner) return; state.region = rg.value; markDirty(); });
+})();
+/* Mode organisateur secret : 5 appuis rapides sur le cochon du logo */
+(function(){
+  const logo = document.querySelector('header.top .emblem'); if (!logo) return;
+  let n = 0, t = 0;
+  logo.style.cursor = 'pointer';
+  logo.addEventListener('click', function(){
+    clearTimeout(t); n++;
+    t = setTimeout(function(){ n = 0; }, 1500);
+    if (n < 5) return;
+    n = 0;
+    setTab('friends');
+    if (state.isOwner) {
+      renderFriends();
+      toast('Tu es déjà en mode organisateur 🐷👑');
+      const o = document.querySelector('#view-friends .owner'); if (o) goTo(o);
+      return;
+    }
+    // Connecté avec le compte de l'organisateur : on passe directement, sans code
+    if (state.api && state.uid && state.code) {
+      api('organisateurDepuisJoueur', authOpts()).then(function(code){
+        if (typeof code !== 'string' || !code) { ouvrirCodeOrga(); return; }
+        state.adminCode = code; state.isOwner = true; state.loginOpen = false;
+        lsSet(LS_ADMIN, code); refresh(); renderAll(); setTab('friends');
+        toast('🐷👑 Mode organisateur activé');
+        const o = document.querySelector('#view-friends .owner'); if (o) goTo(o);
+      }, function(){ ouvrirCodeOrga(); });
+      return;
+    }
+    ouvrirCodeOrga();
+  });
+  function ouvrirCodeOrga(){
+    state.loginOpen = true; renderFriends();
+    const i = $('#admin-code');
+    if (i) { goTo(i); i.focus(); }
+    toast('🐷👑 Mode organisateur : entre ton code secret.');
+  }
+})();
+try { photosCacheUse(JSON.parse(localStorage.getItem(LS_PHOTOS) || 'null')); } catch (e) {}
+renderAll();
+setInterval(renderPill, 1000);
+setInterval(renderSaveBar, 15000);
+(function(){ const sb = document.querySelector('.savebar'), nav = document.querySelector('nav.tabs'); if (sb && nav) nav.parentNode.insertBefore(sb, nav); })();
+splashInit(); placerPill(state.tab || 'prono');
+memoRestore(connect);
+})();
+</script>
+</body>
+</html>
