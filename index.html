@@ -63,7 +63,7 @@
     if (d.op === 'get') {
       e.source.postMessage({ pronos: 1, op: 'memo', data: m, photos: lirePhotos() }, e.origin);
     } else if (d.op === 'photos' && typeof d.v === 'number' && d.d && typeof d.d === 'object') {
-      ecrirePhotos({ v: d.v, d: d.d });
+      ecrirePhotos({ v: d.v, d: d.d, n: d.n && typeof d.n === 'object' ? d.n : null });
     } else if (d.op === 'set' && AUTORISEES.indexOf(d.k) !== -1 && typeof d.v === 'string' && d.v.length < 200) {
       m[d.k] = d.v; ecrire(m);
     } else if (d.op === 'del' && AUTORISEES.indexOf(d.k) !== -1) {
