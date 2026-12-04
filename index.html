@@ -29,6 +29,15 @@
   var AUTORISEES = ['pronosMF27-id2', 'pronosMF27-code', 'pronosMF27-admin'];
   function lire() { try { return JSON.parse(localStorage.getItem(CLE) || '{}') || {}; } catch (e) { return {}; } }
   function ecrire(m) { try { localStorage.setItem(CLE, JSON.stringify(m)); } catch (e) {} }
+  /* Photos des candidates gardées ici pour s'afficher dès l'ouverture de l'appli */
+  var CLE_PHOTOS = 'pronosPhotos';
+  function lirePhotos() { try { return JSON.parse(localStorage.getItem(CLE_PHOTOS) || 'null'); } catch (e) { return null; } }
+  function ecrirePhotos(p) {
+    try {
+      var s = JSON.stringify(p);
+      if (s.length < 4000000) localStorage.setItem(CLE_PHOTOS, s);
+    } catch (e) {}
+  }
   /* Partage de l'image du podium : seule cette page peut ouvrir le menu Partager de l'iPhone */
   function partager(d, e) {
     function reponse(r) { try { e.source.postMessage({ pronos: 1, op: 'shareResult', result: r }, e.origin); } catch (err) {} }
@@ -52,7 +61,9 @@
     if (!d || d.pronos !== 1) return;
     var m = lire();
     if (d.op === 'get') {
-      e.source.postMessage({ pronos: 1, op: 'memo', data: m }, e.origin);
+      e.source.postMessage({ pronos: 1, op: 'memo', data: m, photos: lirePhotos() }, e.origin);
+    } else if (d.op === 'photos' && typeof d.v === 'number' && d.d && typeof d.d === 'object') {
+      ecrirePhotos({ v: d.v, d: d.d });
     } else if (d.op === 'set' && AUTORISEES.indexOf(d.k) !== -1 && typeof d.v === 'string' && d.v.length < 200) {
       m[d.k] = d.v; ecrire(m);
     } else if (d.op === 'del' && AUTORISEES.indexOf(d.k) !== -1) {
