@@ -2567,7 +2567,7 @@ function bulle(txt){
   }
   el.textContent = txt;
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
-  clearTimeout(blagueTimer); blagueTimer = setTimeout(function(){ el.classList.remove('show'); }, 4500);
+  clearTimeout(blagueTimer); blagueTimer = setTimeout(function(){ el.classList.remove('show'); }, 2250);
 }
 function openCand(cid){
   if (!BY_ID[cid]) return;
